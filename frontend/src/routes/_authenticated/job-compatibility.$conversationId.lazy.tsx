@@ -1,9 +1,8 @@
-import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
+import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Briefcase, Check, Loader2, Plus } from "lucide-react";
+import { Briefcase, Check, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { type MessagePayload } from "@/hooks/useChat";
-import { createConversation } from "@/lib/chat";
 import { ChatPanel } from "@/components/ChatPanel";
 
 export const Route = createLazyFileRoute(
@@ -120,16 +119,6 @@ function ApplyCard() {
 
 function ConversationPage() {
   const { conversationId } = Route.useParams();
-  const navigate = useNavigate();
-
-  async function startNewChat() {
-    const id = await createConversation("job_compatibility");
-    if (id)
-      navigate({
-        to: "/job-compatibility/$conversationId",
-        params: { conversationId: id },
-      });
-  }
 
   return (
     <section className="glass flex min-h-0 flex-col p-6">
@@ -145,12 +134,6 @@ function ConversationPage() {
             </p>
           </div>
         </div>
-        <button
-          onClick={startNewChat}
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-foreground px-3 py-2 text-xs uppercase tracking-wider text-background transition hover:scale-[1.01]"
-        >
-          <Plus className="h-3.5 w-3.5" /> New chat
-        </button>
       </header>
       <ChatPanel
         conversationId={conversationId}

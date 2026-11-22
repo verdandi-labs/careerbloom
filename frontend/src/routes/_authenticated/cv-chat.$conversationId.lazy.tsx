@@ -1,15 +1,14 @@
-import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
+import { createLazyFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useChat, type MessagePayload } from "@/hooks/useChat";
-import { createConversation } from "@/lib/chat";
 import { ChatPanel } from "@/components/ChatPanel";
 import {
   CvSuggestionCard,
   type CvSuggestion,
   type CvRowSuggestion,
 } from "@/components/CvSuggestionCard";
-import { Plus, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 export const Route = createLazyFileRoute(
   "/_authenticated/cv-chat/$conversationId",
@@ -38,22 +37,12 @@ function mapMessage(p: MessagePayload): Msg {
 
 function ConversationPage() {
   const { conversationId } = Route.useParams();
-  const navigate = useNavigate();
 
   const { data: cv } = useQuery({
     queryKey: ["cv"],
     queryFn: () => api<Record<string, unknown>>("/cv"),
   });
   const cvLoaded = cv ? Object.values(cv).some(Boolean) : false;
-
-  async function startNewChat() {
-    const id = await createConversation("cv_chat");
-    if (id)
-      navigate({
-        to: "/cv-chat/$conversationId",
-        params: { conversationId: id },
-      });
-  }
 
   return (
     <section className="glass flex flex-col p-6 min-h-0">
@@ -71,12 +60,6 @@ function ConversationPage() {
             </p>
           </div>
         </div>
-        <button
-          onClick={startNewChat}
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-foreground px-3 py-2 text-xs uppercase tracking-wider text-background transition hover:scale-[1.01]"
-        >
-          <Plus className="h-3.5 w-3.5" /> New chat
-        </button>
       </header>
       <ChatPanel
         conversationId={conversationId}
