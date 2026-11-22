@@ -1,0 +1,113 @@
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ChatPanel } from "@/components/ChatPanel";
+import { api, errorMessage } from "@/lib/api";
+import { type MessagePayload } from "@/hooks/useChat";
+import { Compass, Loader2 } from "lucide-react";
+
+export const Route = createLazyFileRoute(
+  "/_authenticated/career-direction/$conversationId",
+)({
+  component: ConversationPage,
+});
+
+type Msg = {
+  id?: string;
+  role: "user" | "assistant";
+  content: string;
+  isError?: boolean;
+};
+
+function mapMessage(p: MessagePayload): Msg {
+  return {
+    id: p.id,
+    role: p.role as "user" | "assistant",
+    content: p.content,
+  };
+}
+
+function ConversationPage() {
+  const { conversationId } = Route.useParams();
+  const qc = useQueryClient();
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [saveErr, setSaveErr] = useState("");
+
+  async function saveAsCareerDirection(content: string) {
+    if (!conversationId) return;
+    const trimmed = content.trim();
+    setSavingId(content);
+    setSaveErr("");
+    try {
+      if (trimmed.length < 20) {
+        setSaveErr("Career direction must be at least 20 characters.");
+        return;
+      }
+      await api("/career-direction", {
+        method: "POST",
+        json: { summary: trimmed.slice(0, 500) },
+      });
+      await qc.invalidateQueries({ queryKey: ["career-direction"] });
+    } catch (e) {
+      setSaveErr(
+        errorMessage(e, "Couldn't save career direction, please try again"),
+      );
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  return (
+    <section className="glass flex min-h-0 flex-col p-6">
+      <header className="flex items-center justify-between gap-3 border-b border-white/40 pb-4">
+        <div className="flex items-center gap-3">
+          <div className="grid h-10 w-10 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
+            <Compass className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="font-display text-2xl">My Career Direction</h1>
+            <p className="text-xs text-foreground/60">
+              Tell CareerBloom what's next for you so it can tailor its advice.
+            </p>
+          </div>
+        </div>
+      </header>
+      {saveErr && (
+        <p className="mt-3 rounded-2xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+          {saveErr}
+        </p>
+      )}
+      <ChatPanel
+        conversationId={conversationId}
+        feature="career_direction"
+        greeting="Hi, I'm Bloom your career companion. Tell me a little about where you are and where you'd like to go."
+        placeholder="Tell me about your career goals..."
+        mapMessage={mapMessage}
+        className="flex-1"
+        renderMessageExtra={(msg) => {
+          if (
+            msg.role !== "assistant" ||
+            !msg.content ||
+            !(msg as Msg).id ||
+            msg.content.startsWith("Hi, I'm Bloom")
+          )
+            return null;
+          return (
+            <button
+              onClick={() => void saveAsCareerDirection(msg.content)}
+              disabled={savingId === msg.content}
+              className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs text-background hover:opacity-80 transition disabled:opacity-50"
+            >
+              {savingId === msg.content ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Compass className="h-3 w-3" />
+              )}
+              Save as career direction
+            </button>
+          );
+        }}
+      />
+    </section>
+  );
+}
