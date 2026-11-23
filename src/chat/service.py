@@ -3,7 +3,12 @@ import re
 
 from pydantic import ValidationError
 
-from chat.schemas import ChatSuggestion, CoverLetterSuggestion, CvRowSuggestion
+from chat.schemas import (
+    CareerDirectionSuggestion,
+    ChatSuggestion,
+    CoverLetterSuggestion,
+    CvRowSuggestion,
+)
 
 _SUGGESTION_BLOCK_RE = re.compile(r"```json\s*([\s\S]*?)```")
 
@@ -20,6 +25,8 @@ def parse_suggestion(full_response: str) -> tuple[str, dict | None]:
     try:
         if raw.get("type") == "cover_letter":
             suggestion = CoverLetterSuggestion.model_validate(raw)
+        elif raw.get("type") == "career_direction":
+            suggestion = CareerDirectionSuggestion.model_validate(raw)
         elif raw.get("type") == "row_suggestion":
             suggestion = CvRowSuggestion.model_validate(raw)
         else:

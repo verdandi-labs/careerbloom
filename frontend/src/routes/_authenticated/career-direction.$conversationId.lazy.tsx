@@ -16,6 +16,7 @@ type Msg = {
   id?: string;
   role: "user" | "assistant";
   content: string;
+  suggestion: { type: "career_direction"; summary: string } | null;
   isError?: boolean;
 };
 
@@ -24,6 +25,9 @@ function mapMessage(p: MessagePayload): Msg {
     id: p.id,
     role: p.role as "user" | "assistant",
     content: p.content,
+    suggestion:
+      (p.suggestion as { type: "career_direction"; summary: string } | null) ??
+      null,
   };
 }
 
@@ -85,20 +89,15 @@ function ConversationPage() {
         mapMessage={mapMessage}
         className="flex-1"
         renderMessageExtra={(msg) => {
-          if (
-            msg.role !== "assistant" ||
-            !msg.content ||
-            !(msg as Msg).id ||
-            msg.content.startsWith("Hi, I'm Bloom")
-          )
-            return null;
+          const s = (msg as Msg).suggestion;
+          if (!s || s.type !== "career_direction") return null;
           return (
             <button
-              onClick={() => void saveAsCareerDirection(msg.content)}
-              disabled={savingId === msg.content}
+              onClick={() => void saveAsCareerDirection(s.summary)}
+              disabled={savingId === s.summary}
               className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs text-background hover:opacity-80 transition disabled:opacity-50"
             >
-              {savingId === msg.content ? (
+              {savingId === s.summary ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
               ) : (
                 <Compass className="h-3 w-3" />

@@ -42,6 +42,11 @@ class CoverLetterSuggestion(BaseModel):
     text: str = Field(..., max_length=5000)
 
 
+class CareerDirectionSuggestion(BaseModel):
+    type: Literal["career_direction"]
+    summary: str = Field(..., min_length=20, max_length=500)
+
+
 class CvRowSuggestion(BaseModel):
     type: Literal["row_suggestion"]
     section: str
