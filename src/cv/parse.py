@@ -1,3 +1,5 @@
+import re
+
 from langchain_core.messages import HumanMessage, SystemMessage
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +20,7 @@ Field definitions:
 - full_name: string | null — the candidate's full name.
 - headline: string | null — a short professional title or role label. Must be a single line of text, maximum ~15 words. Typically appears directly under the name, e.g. "Senior Software Engineer" or "Product Designer | B2B SaaS". If no short title line exists, use null. Never put a paragraph here.
 - self_summary: string | null — a paragraph or multi-sentence block where the candidate describes themselves, their goals, or their value proposition. Usually labelled "Summary", "Profile", "About me", or "Objective". Preserve the full paragraph text as-is. If no such block exists, use null. Never put a one-line title here.
-  Important: headline and self_summary are mutually exclusive. A paragraph of any length is never a headline. A one-line title is never a self_summary. When in doubt, use null for headline rather than filling it with paragraph text.
+  Important: a headline is one short line (a title), a self_summary is a paragraph. A paragraph of any length is never a headline. When in doubt, use null for headline rather than filling it with paragraph text.
 
 contact_details: array of objects with only the key: detail
 experience: array of objects with only the keys: title, company, city, start_date, end_date, comments
@@ -45,6 +47,16 @@ SYSTEM_PROMPT = (
     "Output must start with { and end with }."
 )
 
+MAX_HEADLINE_WORDS = 15
+
+
+def _is_paragraph(text: str) -> bool:
+    if "\n" in text:
+        return True
+    if len(text.split()) > MAX_HEADLINE_WORDS:
+        return True
+    return len(re.findall(r"[.!?](?:\s|$)", text)) > 1
+
 
 async def parse_all_sections(text: str, user_id: str, db: AsyncSession) -> CvData:
     prompt = [
@@ -61,6 +73,13 @@ async def parse_all_sections(text: str, user_id: str, db: AsyncSession) -> CvDat
     for field in TEXT_FIELDS:
         value = data.get(field)
         values[field] = value.strip() or None if isinstance(value, str) else None
+    headline = values.get("headline")
+    self_summary = values.get("self_summary")
+    if isinstance(headline, str) and _is_paragraph(headline):
+        values["self_summary"] = (
+            self_summary if isinstance(self_summary, str) else headline
+        )
+        values["headline"] = None
     for field, item_model in FIELD_MODELS.items():
         raw_model = RAW_MODELS[field]
         entries = data.get(field) or []
