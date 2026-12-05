@@ -186,6 +186,9 @@ export function ChatPanel<T extends BaseMsg>({
           <Send className="h-4 w-4" />
         </button>
       </form>
+      <p className="mt-1 pl-2 text-[9px] leading-none text-sage select-none">
+        Powered by AI
+      </p>
     </div>
   );
 }

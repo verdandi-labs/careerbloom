@@ -5,6 +5,7 @@ import type {
   SectionOrderItem,
 } from "@/lib/cv-templates";
 import { orderedSections } from "@/lib/cv-templates";
+import { applyVisibility, type CvVisibility } from "@/lib/cv-visibility";
 
 function groupHasContent(keys: string[], data: StructuredCVData): boolean {
   return keys.some((key) => {
@@ -397,15 +398,18 @@ export function CvPdfDocument({
   data,
   sectionOrder,
   pdfScale = 1.0,
+  visibility,
 }: {
   data: StructuredCVData;
   template: CVTemplateId;
   sectionOrder?: SectionOrderItem[];
   pdfScale?: number;
+  visibility?: CvVisibility;
 }) {
+  const visibleData = visibility ? applyVisibility(data, visibility) : data;
   return (
     <ClassicPdfDocument
-      data={data}
+      data={visibleData}
       sectionOrder={sectionOrder}
       pdfScale={pdfScale}
     />
