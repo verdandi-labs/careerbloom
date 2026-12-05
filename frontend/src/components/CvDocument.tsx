@@ -4,7 +4,7 @@ import type {
   StructuredCVData,
   SectionOrderItem,
 } from "@/lib/cv-templates";
-import { Eye, EyeOff, GripVertical } from "lucide-react";
+import { Eye, EyeClosed, GripVertical } from "lucide-react";
 import type { CvVisibility } from "@/lib/cv-visibility";
 import { Classic } from "./cv-templates/Classic";
 import "./cv-templates/common.css";
@@ -54,12 +54,12 @@ export function VisibilityToggle({
       }}
       aria-label={hidden ? "Show" : "Hide"}
       title={hidden ? "Show" : "Hide"}
-      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-green transition hover:bg-green/10 ${className}`}
+      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-secondary transition hover:bg-accent ${className}`}
     >
       {hidden ? (
-        <EyeOff className="h-4 w-4" strokeWidth={2} />
+        <EyeClosed className="h-5 w-5" strokeWidth={2} />
       ) : (
-        <Eye className="h-4 w-4" strokeWidth={2} />
+        <Eye className="h-5 w-5" strokeWidth={2} />
       )}
     </button>
   );
