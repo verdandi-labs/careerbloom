@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { useSession } from "@/features/auth";
 import { isSupportedCvFile, useCvUploadStore } from "@/features/cv";
 import { API_BASE, apiUpload } from "@/lib/api";
+import { VISIBILITY_STORAGE_KEY } from "@/lib/cv-visibility";
 import { Check, FileText, Loader2, UploadCloud } from "lucide-react";
 
 export const Route = createLazyFileRoute("/_authenticated/cv_/upload-review")({
@@ -117,6 +118,7 @@ function UploadReviewPage() {
         await fetch(`${API_BASE}/auth/me`, { credentials: "include" });
       }
 
+      localStorage.removeItem(VISIBILITY_STORAGE_KEY);
       clear();
       navigate({ to: "/cv" });
       qc.invalidateQueries({ queryKey: ["cv"] });

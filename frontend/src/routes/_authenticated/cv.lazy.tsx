@@ -13,6 +13,15 @@ import {
 } from "@/lib/cv-templates";
 import { LANGUAGES } from "@/lib/languages";
 import {
+  applyVisibility,
+  emptyVisibility,
+  loadVisibility,
+  saveVisibility,
+  toggleItem,
+  toggleSection,
+  type CvVisibility,
+} from "@/lib/cv-visibility";
+import {
   ArrowLeft,
   BookMarked,
   Download,
@@ -390,6 +399,19 @@ function PreviewPage() {
   const [translating, setTranslating] = useState(false);
   const [translated, setTranslated] = useState<TranslatedCv | null>(null);
   const [pdfScale, setPdfScale] = useState(1.0);
+  const [visibility, setVisibility] = useState<CvVisibility>(() =>
+    loadVisibility(),
+  );
+
+  useEffect(() => {
+    saveVisibility(visibility);
+  }, [visibility]);
+
+  const handleToggleSection = (key: keyof StructuredCVData) =>
+    setVisibility((v) => toggleSection(v, key));
+
+  const handleToggleItem = (key: keyof StructuredCVData, lineNum: number) =>
+    setVisibility((v) => toggleItem(v, key, lineNum));
 
   useEffect(() => {
     if (!cv) return;
@@ -441,6 +463,7 @@ function PreviewPage() {
     localStorage.removeItem("cv-preview-local-edits");
     localStorage.removeItem("cv-preview-structured-edits");
     localStorage.removeItem("cv-preview-section-order");
+    setVisibility(emptyVisibility());
     if (cv) {
       setMergedData(toDocxData(cv));
       setStructuredData(toStructuredData(cv));
@@ -650,6 +673,7 @@ function PreviewPage() {
         JSON.stringify(structured),
       );
       saveLocalEdits(flat);
+      setVisibility(emptyVisibility());
       setVersionsOpen(false);
     } catch {
       // silent
@@ -697,8 +721,13 @@ function PreviewPage() {
     setSaveNameErr("");
     setSaveLoading(true);
     try {
-      const dataToSave =
-        saveFromTranslate && translated ? translated.data : undefined;
+      const source =
+        saveFromTranslate && translated
+          ? toStructuredData(translated.data)
+          : structuredData;
+      const dataToSave = source
+        ? applyVisibility(source, visibility)
+        : undefined;
       if (replaceTarget) {
         await replaceVersion(replaceTarget, saveName.trim(), dataToSave);
       } else {
@@ -739,6 +768,7 @@ function PreviewPage() {
           template={DEFAULT_TEMPLATE}
           sectionOrder={sectionOrder}
           pdfScale={pdfScale}
+          visibility={visibility}
         />,
       ).toBlob();
       const url = URL.createObjectURL(blob);
@@ -936,6 +966,9 @@ function PreviewPage() {
                     setEditingItem({ field, index, item })
                   }
                   sectionOrder={sectionOrder}
+                  visibility={visibility}
+                  onToggleSection={handleToggleSection}
+                  onToggleItem={handleToggleItem}
                   onDragSection={(from, to) => {
                     const next = [...sectionOrder];
                     const [moved] = next.splice(from, 1);
@@ -1204,6 +1237,12 @@ function PreviewPage() {
             {saveSuccess && (
               <p className="mb-2 text-xs text-green-500">{saveSuccess}</p>
             )}
+
+            <p className="mb-3 rounded-xl bg-green/10 px-3 py-2 text-[11px] leading-relaxed text-green">
+              Saving writes the current preview to your CareerBloom database as
+              a saved CV version, hidden sections and items are left out of this
+              version, your live profile is not changed
+            </p>
 
             {replaceTarget ? (
               <>

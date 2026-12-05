@@ -4,7 +4,8 @@ import type {
   StructuredCVData,
   SectionOrderItem,
 } from "@/lib/cv-templates";
-import { GripVertical } from "lucide-react";
+import { Eye, EyeOff, GripVertical } from "lucide-react";
+import type { CvVisibility } from "@/lib/cv-visibility";
 import { Classic } from "./cv-templates/Classic";
 import "./cv-templates/common.css";
 
@@ -30,7 +31,39 @@ export type Props = {
   activeDragIndex?: number | null;
   setActiveDragIndex?: (index: number | null) => void;
   pdfScale?: number;
+  visibility?: CvVisibility;
+  onToggleSection?: (key: keyof StructuredCVData) => void;
+  onToggleItem?: (key: keyof StructuredCVData, lineNum: number) => void;
 };
+
+export function VisibilityToggle({
+  hidden,
+  onToggle,
+  className = "",
+}: {
+  hidden: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-label={hidden ? "Show" : "Hide"}
+      title={hidden ? "Show" : "Hide"}
+      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-green transition hover:bg-green/10 ${className}`}
+    >
+      {hidden ? (
+        <EyeOff className="h-4 w-4" strokeWidth={2} />
+      ) : (
+        <Eye className="h-4 w-4" strokeWidth={2} />
+      )}
+    </button>
+  );
+}
 
 export function Editable({
   value,
