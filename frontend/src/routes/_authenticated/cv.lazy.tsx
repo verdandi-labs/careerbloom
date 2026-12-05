@@ -27,6 +27,7 @@ import {
   Download,
   Languages,
   Loader2,
+  Pencil,
   Save,
   X,
 } from "lucide-react";
@@ -849,6 +850,12 @@ function PreviewPage() {
             <h1 className="font-display text-3xl">My CV</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => navigate({ to: "/cv-editor" })}
+              className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-xs text-foreground hover:bg-white"
+            >
+              <Pencil className="h-3 w-3" /> Edit CV
+            </button>
             <div className="relative">
               <button
                 onClick={() => setTranslateOpen((v) => !v)}
