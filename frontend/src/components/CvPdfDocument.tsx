@@ -377,7 +377,6 @@ function ClassicPdfDocument({
           <View style={styles.rule} />
           {data.self_summary && (
             <View style={{ marginBottom: 20 }}>
-              <Text style={styles.sectionLabel}>Profile</Text>
               <Text style={styles.summaryText}>{data.self_summary}</Text>
             </View>
           )}

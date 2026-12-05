@@ -785,7 +785,9 @@ export function Classic({
       <div className="h-px w-full my-5" style={{ backgroundColor: RULE }} />
       {(/\S/.test(data.self_summary ?? "") || e) && (
         <div className="mb-5">
-          <SectionHeading sectionKey="self_summary">Profile</SectionHeading>
+          <SectionHeading sectionKey="self_summary">
+            Self Summary
+          </SectionHeading>
           {!summaryHidden && (
             <Editable
               value={data.self_summary}
