@@ -1,10 +1,10 @@
 import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { useSession } from "@/features/auth";
 import { isSupportedCvFile, useCvUploadStore } from "@/features/cv";
-import { API_BASE, apiUpload } from "@/lib/api";
+import { API_BASE, api, apiUpload } from "@/lib/api";
 import { VISIBILITY_STORAGE_KEY } from "@/lib/cv-visibility";
 import { Check, FileText, Loader2, UploadCloud } from "lucide-react";
 
@@ -25,6 +25,24 @@ const SAVE_STAGES: Array<{ key: SaveStage; label: string }> = [
   { key: "reading", label: "Reading your story" },
   { key: "almost", label: "Almost there" },
 ];
+
+const CV_RETRY_ATTEMPTS = 5;
+const CV_RETRY_DELAY_MS = 200;
+
+function hasCvContent(data: Record<string, unknown>): boolean {
+  return Object.values(data).some((value) =>
+    Array.isArray(value) ? value.length > 0 : Boolean(value),
+  );
+}
+
+async function fetchCvWithRetry(qc: QueryClient): Promise<void> {
+  const queryFn = () => api<Record<string, unknown>>("/cv");
+  let data = await qc.fetchQuery({ queryKey: ["cv"], queryFn, staleTime: 0 });
+  for (let i = 0; i < CV_RETRY_ATTEMPTS && !hasCvContent(data); i++) {
+    await new Promise((r) => setTimeout(r, CV_RETRY_DELAY_MS));
+    data = await qc.fetchQuery({ queryKey: ["cv"], queryFn, staleTime: 0 });
+  }
+}
 
 function UploadReviewPage() {
   const qc = useQueryClient();
@@ -118,10 +136,15 @@ function UploadReviewPage() {
         await fetch(`${API_BASE}/auth/me`, { credentials: "include" });
       }
 
+      try {
+        await fetchCvWithRetry(qc);
+      } catch (err) {
+        console.error(err);
+      }
+
       localStorage.removeItem(VISIBILITY_STORAGE_KEY);
       clear();
       navigate({ to: "/cv" });
-      qc.invalidateQueries({ queryKey: ["cv"] });
       if (!user?.onboarding) {
         qc.invalidateQueries({ queryKey: ["session"] });
       }

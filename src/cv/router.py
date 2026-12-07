@@ -174,6 +174,7 @@ async def save_cv(
             await repo.create_upload(user.user_id, parsed)
             if is_first:
                 user.onboarding = True
+            await db.commit()
 
             yield _sse({"done": True})
         except Exception:
