@@ -2,6 +2,7 @@ import ssl
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
+import certifi
 from sqlalchemy import make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -30,7 +31,7 @@ def get_engine() -> AsyncEngine:
         pool_size=5,
         max_overflow=10,
         pool_pre_ping=True,
-        connect_args={"ssl": ssl.create_default_context()},
+        connect_args={"ssl": ssl.create_default_context(cafile=certifi.where())},
     )
 
 

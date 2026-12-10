@@ -27,6 +27,7 @@ dependencies = [
     "langchain-openai>=1.7.4",
     "langgraph>=1.2.20",
     "tavily-python>=0.8.5",
+    "certifi>=2026.10.23",
 ]
 
 [dependency-groups]
