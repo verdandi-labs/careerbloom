@@ -652,7 +652,7 @@ export function Classic({
           <VisibilityToggle
             hidden={nameHidden}
             onToggle={() => onToggleSection("full_name")}
-            className={`absolute right-0 top-0 ${
+            className={`absolute right-0 top-0 z-10 ${
               nameHidden
                 ? "opacity-100"
                 : "opacity-40 group-hover/header:opacity-100"
