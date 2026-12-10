@@ -74,7 +74,7 @@ function ClassicPdfDocument({
     rule: {
       height: 1,
       backgroundColor: CLASSIC_RULE,
-      marginVertical: 16,
+      marginVertical: 14,
     },
     sectionLabel: {
       fontFamily: "Playfair Display",
@@ -365,6 +365,16 @@ function ClassicPdfDocument({
     return null;
   }
 
+  const showSummary = Boolean(data.self_summary);
+  const renderedSections = allKeys.map((key) => ({
+    key,
+    content: renderSection(key),
+  }));
+  const lastRenderedKey = [...renderedSections]
+    .reverse()
+    .find((section) => section.content)?.key;
+  const hasRenderedSections = lastRenderedKey !== undefined;
+
   return (
     <Document>
       {groupHasContent(allKeys, data) && (
@@ -374,17 +384,19 @@ function ClassicPdfDocument({
             {data.headline ? `${data.headline}${contactText ? " · " : ""}` : ""}
             {contactText}
           </Text>
-          <View style={styles.rule} />
-          {data.self_summary && (
+          {(showSummary || hasRenderedSections) && <View style={styles.rule} />}
+          {showSummary && (
             <View style={{ marginBottom: 20 }}>
               <Text style={styles.summaryText}>{data.self_summary}</Text>
             </View>
           )}
-          <View style={styles.rule} />
-          {allKeys.map((key) => (
+          {showSummary && hasRenderedSections && <View style={styles.rule} />}
+          {renderedSections.map(({ key, content }) => (
             <View key={key}>
-              {renderSection(key)}
-              <View style={styles.rule} />
+              {content}
+              {content && key !== lastRenderedKey && (
+                <View style={styles.rule} />
+              )}
             </View>
           ))}
         </Page>

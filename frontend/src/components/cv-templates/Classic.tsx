@@ -636,6 +636,16 @@ export function Classic({
     return null;
   }
 
+  const showSummary = /\S/.test(data.self_summary ?? "") || e;
+  const renderedSections = allKeys.map((key) => ({
+    key,
+    content: renderSection(key),
+  }));
+  const lastRenderedKey = [...renderedSections]
+    .reverse()
+    .find((section) => section.content)?.key;
+  const hasRenderedSections = lastRenderedKey !== undefined;
+
   return (
     <div
       className="cv-page classic px-12 pt-[30px] pb-10"
@@ -782,8 +792,13 @@ export function Classic({
           )}
         </div>
       </div>
-      <div className="h-px w-full my-5" style={{ backgroundColor: RULE }} />
-      {(/\S/.test(data.self_summary ?? "") || e) && (
+      {(showSummary || hasRenderedSections) && (
+        <div
+          className="h-px w-full my-[18px]"
+          style={{ backgroundColor: RULE }}
+        />
+      )}
+      {showSummary && (
         <div className="mb-5">
           <SectionHeading sectionKey="self_summary">
             Self Summary
@@ -800,9 +815,14 @@ export function Classic({
           )}
         </div>
       )}
-      <div className="h-px w-full my-5" style={{ backgroundColor: RULE }} />
+      {showSummary && hasRenderedSections && (
+        <div
+          className="h-px w-full my-[18px]"
+          style={{ backgroundColor: RULE }}
+        />
+      )}
 
-      {allKeys.map((key) => {
+      {renderedSections.map(({ key, content }) => {
         const idx = sectionOrder.findIndex(
           (s) => s.type === "section" && s.key === key,
         );
@@ -813,11 +833,13 @@ export function Classic({
             onDrop={onDragSection ?? (() => {})}
             isActive={activeDragIndex === idx}
           >
-            {renderSection(key)}
-            <div
-              className="h-px w-full my-5"
-              style={{ backgroundColor: RULE }}
-            />
+            {content}
+            {content && key !== lastRenderedKey && (
+              <div
+                className="h-px w-full my-[18px]"
+                style={{ backgroundColor: RULE }}
+              />
+            )}
           </DragSection>
         );
       })}
