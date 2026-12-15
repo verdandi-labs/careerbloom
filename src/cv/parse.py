@@ -32,7 +32,8 @@ education: array of objects with only the keys: edu_center, city, start_date, en
 awards: array of objects with only the keys: name, date, comments
 publications: array of objects with only the keys: name, date, comments
 volunteering: array of objects with only the keys: center, city, start_date, end_date, comments
-projects: array of objects with only the keys: name, url, comments
+projects: array of objects with only the keys: name, organisation, link, tech_stack, comments
+For each project, link is the project URL if present, organisation is the company or studio behind it if present, tech_stack is one string with that project's technologies separated by commas, comments is the description as plain text.
 languages: array of objects with only the keys: language, level, comments
 
 No line_num field anywhere. All fields are optional strings.

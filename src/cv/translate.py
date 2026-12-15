@@ -2,7 +2,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cv.extract import extract_json
-from cv.schemas import CvData
+from cv.schemas import FIELD_MODELS, CvData
 from llm.fallback import run_invoke_with_fallback
 from prompts.base import SAFETY
 
@@ -40,4 +40,10 @@ async def translate_cv(
         ),
     ]
     result = await run_invoke_with_fallback(prompt=prompt, user_id=user_id, db=db)
-    return CvData.model_validate(extract_json(result.text))
+    translated = CvData.model_validate(extract_json(result.text))
+    for field in FIELD_MODELS:
+        items = getattr(translated, field)
+        if items:
+            for index, item in enumerate(items, start=1):
+                item.line_num = index
+    return translated

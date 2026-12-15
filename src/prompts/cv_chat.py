@@ -35,7 +35,7 @@ Editable fields per section:
 - awards: name, date, comments
 - publications: name, date, comments
 - volunteering: center, city, start_date, end_date, comments
-- projects: url, comments
+- projects: name, organisation, link, tech_stack, comments
 
 Return one suggestion at a time. Only return a JSON block when you have enough
 context to make a good suggestion. If the user says they don't like it, ask 2-3
