@@ -23,12 +23,11 @@ import {
 } from "@/lib/cv-visibility";
 import {
   ArrowLeft,
-  BookMarked,
   Download,
   Languages,
   Loader2,
   Pencil,
-  Save,
+  Plus,
   Trash2,
   X,
 } from "lucide-react";
@@ -367,7 +366,6 @@ function PreviewPage() {
     null,
   );
   const [actionErr, setActionErr] = useState("");
-  const [versionsOpen, setVersionsOpen] = useState(false);
   const [versions, setVersions] = useState<
     { version_id: string; cv_name: string; created_at: string }[]
   >([]);
@@ -490,6 +488,10 @@ function PreviewPage() {
       );
     }
   }, [structuredData]);
+
+  useEffect(() => {
+    void fetchVersions();
+  }, []);
 
   useEffect(() => {
     if (!editingItem) return;
@@ -676,7 +678,6 @@ function PreviewPage() {
       );
       saveLocalEdits(flat);
       setVisibility(emptyVisibility());
-      setVersionsOpen(false);
     } catch {
       // silent
     }
@@ -896,15 +897,6 @@ function PreviewPage() {
               )}
               Export PDF
             </button>
-            <button
-              onClick={() => {
-                setVersionsOpen(true);
-                void fetchVersions();
-              }}
-              className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-xs text-foreground hover:bg-white"
-            >
-              <BookMarked className="h-3 w-3" /> Saved CVs
-            </button>
           </div>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
@@ -919,188 +911,176 @@ function PreviewPage() {
         </p>
       )}
 
-      <section className="rounded-3xl bg-neutral-100/60 p-4 md:p-8">
-        {isPending ? (
-          <div className="grid place-items-center py-20">
-            <Loader2 className="h-6 w-6 animate-spin text-foreground/50" />
-          </div>
-        ) : isError ? (
-          <div className="grid place-items-center py-20 gap-4">
-            <p className="text-sm text-muted-foreground">
-              Could not load your CV.
-            </p>
-            <button
-              onClick={() => refetch()}
-              className="text-sm underline text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Retry
-            </button>
-          </div>
-        ) : mergedData ? (
-          <div className="w-full flex flex-col items-center overflow-x-clip py-8 gap-6">
-            {structuredData && (
-              <>
-                <div className="flex items-center gap-2 self-end">
-                  <button
-                    onClick={() =>
-                      setPdfScale((s) => Math.max(0.85, +(s - 0.05).toFixed(2)))
-                    }
-                    disabled={pdfScale <= 0.85}
-                    className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-sm text-foreground hover:bg-white/80 disabled:opacity-50 shadow-sm"
-                  >
-                    −
-                  </button>
-                  <span className="text-sm text-muted-foreground">
-                    {Math.round(pdfScale * 100)}%
-                  </span>
-                  <button
-                    onClick={() =>
-                      setPdfScale((s) => Math.min(1.1, +(s + 0.05).toFixed(2)))
-                    }
-                    disabled={pdfScale >= 1.1}
-                    className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-sm text-foreground hover:bg-white/80 disabled:opacity-50 shadow-sm"
-                  >
-                    +
-                  </button>
-                </div>
-                <CvDocument
-                  pdfScale={pdfScale}
-                  data={structuredData}
-                  template={DEFAULT_TEMPLATE}
-                  editable={true}
-                  onChange={handleChange}
-                  onUpdateItem={handleUpdateItem}
-                  onEditItem={(field, index, item) =>
-                    setEditingItem({ field, index, item })
-                  }
-                  sectionOrder={sectionOrder}
-                  visibility={visibility}
-                  onToggleSection={handleToggleSection}
-                  onToggleItem={handleToggleItem}
-                  onDragSection={(from, to) => {
-                    const next = [...sectionOrder];
-                    const [moved] = next.splice(from, 1);
-                    next.splice(to, 0, moved);
-                    setSectionOrder(next);
-                    localStorage.setItem(
-                      "cv-preview-section-order",
-                      JSON.stringify(next),
-                    );
-                    setActiveDragIndex(null);
-                  }}
-                  activeDragIndex={activeDragIndex}
-                  setActiveDragIndex={setActiveDragIndex}
-                />
-              </>
-            )}
-          </div>
-        ) : null}
-      </section>
-
-      {versionsOpen && (
-        <div
-          className="fixed inset-0 z-50"
-          onClick={() => setVersionsOpen(false)}
-        >
-          <div
-            className="glass-strong absolute right-0 top-0 h-full w-96 bg-pink-50/80 shadow-2xl flex flex-col p-6 gap-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-[10px] uppercase tracking-[0.2em] text-foreground/50">
-                Load Saved CV
-              </h2>
-              <button onClick={() => setVersionsOpen(false)}>
-                <X className="h-4 w-4 text-foreground/50 hover:text-foreground" />
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <section className="min-w-0 flex-1 rounded-3xl bg-neutral-100/60 p-4 md:p-8">
+          {isPending ? (
+            <div className="grid place-items-center py-20">
+              <Loader2 className="h-6 w-6 animate-spin text-foreground/50" />
+            </div>
+          ) : isError ? (
+            <div className="grid place-items-center py-20 gap-4">
+              <p className="text-sm text-muted-foreground">
+                Could not load your CV.
+              </p>
+              <button
+                onClick={() => refetch()}
+                className="text-sm underline text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Retry
               </button>
             </div>
-            <p className="text-sm text-foreground/50">
-              You can save up to 6 CV versions. {versions.length} / 6 saved.
-            </p>
-            <button
-              onClick={() => {
-                setSaveModalOpen(true);
-                void fetchVersions();
-              }}
-              disabled={!cv}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-4 py-2 text-xs uppercase tracking-wider text-background transition hover:scale-[1.01] disabled:opacity-50"
-            >
-              <Save className="h-3.5 w-3.5" /> Save new version
-            </button>
-            <button
-              onClick={handleReset}
-              className="w-full rounded-full border border-foreground/10 px-4 py-2 text-xs text-foreground/60 hover:border-foreground/30 hover:text-foreground transition"
-            >
-              Reset to saved
-            </button>
-            {versionsLoading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-foreground/30" />
-              </div>
-            ) : versions.length === 0 ? (
-              <p className="text-sm text-foreground/40 text-center py-8">
-                No saved versions yet.
-              </p>
-            ) : (
-              <div className="flex-1 space-y-1 overflow-y-auto pr-1">
-                {versions.map((v) => (
-                  <div
-                    key={v.version_id}
-                    className="group flex items-center gap-2 rounded-2xl px-2 py-1.5 transition hover:bg-white/50"
-                  >
-                    <div className="flex flex-1 flex-col min-w-0">
-                      <p className="truncate text-xs font-medium text-foreground">
-                        {v.cv_name}
-                      </p>
-                      <p className="text-[10px] text-foreground/40">
-                        {new Date(v.created_at).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => void handleLoadVersion(v.version_id)}
-                        className="rounded-full bg-foreground px-3 py-1 text-[10px] text-background transition hover:opacity-80"
-                      >
-                        Load
-                      </button>
-                      {deletingVersionId === v.version_id ? (
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-foreground/60">
-                            Delete?
-                          </span>
-                          <button
-                            onClick={() => {
-                              void handleDeleteVersion(v.version_id);
-                              setDeletingVersionId(null);
-                            }}
-                            className="text-xs font-medium text-rose-500 hover:text-rose-700"
-                          >
-                            Yes
-                          </button>
-                          <button
-                            onClick={() => setDeletingVersionId(null)}
-                            className="text-xs text-foreground/40 hover:text-foreground"
-                          >
-                            No
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setDeletingVersionId(v.version_id)}
-                          title="Delete"
-                          className="grid h-8 w-8 place-items-center rounded-full bg-white/70 text-foreground/60 transition hover:bg-white"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
+          ) : mergedData ? (
+            <div className="w-full flex flex-col items-center overflow-x-clip py-8 gap-6">
+              {structuredData && (
+                <>
+                  <div className="flex items-center gap-2 self-end">
+                    <button
+                      onClick={() =>
+                        setPdfScale((s) =>
+                          Math.max(0.85, +(s - 0.05).toFixed(2)),
+                        )
+                      }
+                      disabled={pdfScale <= 0.85}
+                      className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-sm text-foreground hover:bg-white/80 disabled:opacity-50 shadow-sm"
+                    >
+                      −
+                    </button>
+                    <span className="text-sm text-muted-foreground">
+                      {Math.round(pdfScale * 100)}%
+                    </span>
+                    <button
+                      onClick={() =>
+                        setPdfScale((s) =>
+                          Math.min(1.1, +(s + 0.05).toFixed(2)),
+                        )
+                      }
+                      disabled={pdfScale >= 1.1}
+                      className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-sm text-foreground hover:bg-white/80 disabled:opacity-50 shadow-sm"
+                    >
+                      +
+                    </button>
                   </div>
-                ))}
-              </div>
-            )}
+                  <CvDocument
+                    pdfScale={pdfScale}
+                    data={structuredData}
+                    template={DEFAULT_TEMPLATE}
+                    editable={true}
+                    onChange={handleChange}
+                    onUpdateItem={handleUpdateItem}
+                    onEditItem={(field, index, item) =>
+                      setEditingItem({ field, index, item })
+                    }
+                    sectionOrder={sectionOrder}
+                    visibility={visibility}
+                    onToggleSection={handleToggleSection}
+                    onToggleItem={handleToggleItem}
+                    onDragSection={(from, to) => {
+                      const next = [...sectionOrder];
+                      const [moved] = next.splice(from, 1);
+                      next.splice(to, 0, moved);
+                      setSectionOrder(next);
+                      localStorage.setItem(
+                        "cv-preview-section-order",
+                        JSON.stringify(next),
+                      );
+                      setActiveDragIndex(null);
+                    }}
+                    activeDragIndex={activeDragIndex}
+                    setActiveDragIndex={setActiveDragIndex}
+                  />
+                </>
+              )}
+            </div>
+          ) : null}
+        </section>
+
+        <aside className="flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-[20px] bg-secondary/50 p-4 shadow-[0_16px_40px_-18px_rgba(248,175,166,0.8)] backdrop-blur-md lg:sticky lg:top-4 lg:w-80 lg:shrink-0">
+          <button
+            onClick={() => {
+              setSaveModalOpen(true);
+              void fetchVersions();
+            }}
+            disabled={!cv}
+            className="mb-4 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-4 py-2 text-xs uppercase tracking-wider text-background transition hover:scale-[1.01] disabled:opacity-50"
+          >
+            <Plus className="h-3.5 w-3.5" /> Save new version
+          </button>
+          <div className="mb-2 flex items-center justify-between px-2">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/50">
+              Load Saved CV
+            </p>
+            <span className="text-[10px] text-foreground/40">
+              {versions.length} / 6 saved
+            </span>
           </div>
-        </div>
-      )}
+          {versionsLoading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-foreground/30" />
+            </div>
+          ) : versions.length === 0 ? (
+            <p className="py-8 text-center text-xs italic text-foreground/40">
+              No saved versions yet
+            </p>
+          ) : (
+            <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
+              {versions.map((v) => (
+                <div
+                  key={v.version_id}
+                  className="group flex items-center gap-1 rounded-2xl px-2 py-1.5 transition hover:bg-white/50"
+                >
+                  <button
+                    onClick={() => void handleLoadVersion(v.version_id)}
+                    className="flex min-w-0 flex-1 flex-col text-left"
+                  >
+                    <p className="truncate text-xs font-medium text-foreground">
+                      {v.cv_name}
+                    </p>
+                    <p className="text-[10px] text-foreground/40">
+                      {new Date(v.created_at).toLocaleDateString()}
+                    </p>
+                  </button>
+                  {deletingVersionId === v.version_id ? (
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="text-xs text-foreground/60">
+                        Delete?
+                      </span>
+                      <button
+                        onClick={() => {
+                          void handleDeleteVersion(v.version_id);
+                          setDeletingVersionId(null);
+                        }}
+                        className="text-xs font-medium text-rose-500 hover:text-rose-700"
+                      >
+                        Yes
+                      </button>
+                      <button
+                        onClick={() => setDeletingVersionId(null)}
+                        className="text-xs text-foreground/40 hover:text-foreground"
+                      >
+                        No
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setDeletingVersionId(v.version_id)}
+                      title="Delete"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/70 text-foreground/60 transition hover:bg-white"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          <button
+            onClick={handleReset}
+            className="mt-4 w-full rounded-full border border-foreground/10 bg-white/70 px-4 py-2 text-xs text-foreground/70 transition hover:bg-white hover:text-foreground"
+          >
+            Reset to saved
+          </button>
+        </aside>
+      </div>
       {editingItem && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/20 backdrop-blur-md">
           <div className="w-full max-w-md rounded-2xl p-6 shadow-xl bg-pink-50/80 backdrop-blur-md border border-white/50">
