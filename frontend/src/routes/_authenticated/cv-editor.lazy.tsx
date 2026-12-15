@@ -230,24 +230,55 @@ const listText = (data: CvData, key: ListKey) =>
     .map((r) => LIST_SECTIONS.find((s) => s.key === key)!.text(r))
     .join("\n\n");
 
-const toDocxData = (data: CvData): Record<string, string> => ({
+type DocxTechStack = { name: string; comments: string };
+
+type DocxProject = {
+  name: string;
+  organisation: string;
+  link: string;
+  tech_stack: string;
+  comments: string;
+};
+
+type DocxData = {
+  name: string;
+  headline: string;
+  self_summary: string;
+  contact_details: string;
+  experience: string;
+  education: string;
+  skills: string;
+  tech_stack: DocxTechStack[];
+  languages: string;
+  projects: DocxProject[];
+  volunteer: string;
+  awards: string;
+  publications: string;
+};
+
+const toDocxData = (data: CvData): DocxData => ({
   name: data.full_name ?? "",
-  title: data.headline ?? "",
-  contact: listText(data, "contact_details"),
-  summary: data.self_summary ?? "",
+  headline: data.headline ?? "",
+  self_summary: data.self_summary ?? "",
+  contact_details: listText(data, "contact_details"),
   experience: listText(data, "experience"),
   education: listText(data, "education"),
-  skills: [listText(data, "skills"), listText(data, "tech_stack")]
-    .filter(Boolean)
-    .join("\n\n"),
+  skills: listText(data, "skills"),
+  tech_stack: (data.tech_stack ?? []).map((row) => ({
+    name: asStr(row.name),
+    comments: asStr(row.comments),
+  })),
   languages: listText(data, "languages"),
-  certifications: "",
-  projects: listText(data, "projects"),
+  projects: (data.projects ?? []).map((row) => ({
+    name: asStr(row.name),
+    organisation: asStr(row.organisation),
+    link: asStr(row.link),
+    tech_stack: asStr(row.tech_stack),
+    comments: asStr(row.comments),
+  })),
   volunteer: listText(data, "volunteering"),
   awards: listText(data, "awards"),
   publications: listText(data, "publications"),
-  references: "",
-  other: "",
 });
 
 const listVersions = () => api<VersionListItem[]>("/cv/versions");

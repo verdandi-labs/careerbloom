@@ -18,7 +18,7 @@ CV data lives in Postgres across three tables (`src/shared/models/cv.py`):
 
 Because edits are per-field and last-write-wins, a chat PATCH and an editor save both land as new `cv_edit` rows (or overwrite one — see `MAX_EDITS_PER_FIELD = 5`: once a field has 5 edit rows, `create_edit` reuses the oldest row instead of inserting a sixth).
 
-`CV_FIELDS` = 3 text fields (`full_name`, `title`, `self_summary`) + 9 list sections (`contact_details`, `experience`, `skills`, `studies`, `awards`, `publications`, `volunteering`, `projects`, `languages`). Every list row carries a `line_num` (int, unique within its array).
+`CV_FIELDS` = 3 text fields (`full_name`, `headline`, `self_summary`) + 9 list sections (`contact_details`, `experience`, `skills`, `education`, `awards`, `publications`, `volunteering`, `projects`, `languages`). Every list row carries a `line_num` (int, unique within its array).
 
 ## Who reads `/cv`
 

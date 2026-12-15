@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { clearCvPreviewStorage } from "@/lib/cv-preview-storage";
 import { fetchMe } from "./api";
 
 export const sessionKeys = {
@@ -19,6 +20,7 @@ export function useSignOut() {
   const qc = useQueryClient();
   return async () => {
     await api("/auth/logout", { method: "POST" }).catch(() => undefined);
+    clearCvPreviewStorage();
     qc.clear();
   };
 }

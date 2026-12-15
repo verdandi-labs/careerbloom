@@ -17,11 +17,12 @@ export type CvRowSuggestion = {
 
 const SECTION_LABELS: Record<string, string> = {
   self_summary: "Summary",
-  title: "Title",
+  headline: "Headline",
   experience: "Experience",
   skills: "Skills",
+  tech_stack: "Tech Stack",
   languages: "Languages",
-  studies: "Studies",
+  education: "Education",
   awards: "Awards",
   publications: "Publications",
   volunteering: "Volunteering",
@@ -31,12 +32,19 @@ const SECTION_LABELS: Record<string, string> = {
 const ROW_FIELD_LABELS: Record<string, Record<string, string>> = {
   experience: { title: "Job Title", comments: "Description" },
   skills: { skill: "Skill", comments: "Notes" },
+  tech_stack: { name: "Category", comments: "Technologies" },
   languages: { language: "Language", level: "Level" },
-  studies: { comments: "Description" },
+  education: { comments: "Description" },
   awards: { comments: "Notes" },
   publications: { comments: "Notes" },
   volunteering: { comments: "Description" },
-  projects: { comments: "Description" },
+  projects: {
+    name: "Name",
+    organisation: "Organisation",
+    link: "Link",
+    tech_stack: "Tech Stack",
+    comments: "Description",
+  },
 };
 
 export function CvSuggestionCard({

@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { useSession } from "@/features/auth";
 import { isSupportedCvFile, useCvUploadStore } from "@/features/cv";
 import { API_BASE, api, apiUpload } from "@/lib/api";
-import { VISIBILITY_STORAGE_KEY } from "@/lib/cv-visibility";
+import { clearCvPreviewStorage } from "@/lib/cv-preview-storage";
 import { Check, FileText, Loader2, UploadCloud } from "lucide-react";
 
 export const Route = createLazyFileRoute("/_authenticated/cv_/upload-review")({
@@ -142,7 +142,7 @@ function UploadReviewPage() {
         console.error(err);
       }
 
-      localStorage.removeItem(VISIBILITY_STORAGE_KEY);
+      clearCvPreviewStorage();
       clear();
       navigate({ to: "/cv" });
       if (!user?.onboarding) {

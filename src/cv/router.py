@@ -320,6 +320,35 @@ async def translate(
     return translated
 
 
+def _add_docx_item(doc: Document, section: str, item: dict) -> None:
+    comments = item.get("comments")
+    if section == "projects":
+        name = item.get("name")
+        if name:
+            run = doc.add_paragraph().add_run(str(name))
+            run.bold = True
+        meta = ", ".join(
+            str(item[key])
+            for key in ("organisation", "link", "tech_stack")
+            if item.get(key)
+        )
+        if meta:
+            doc.add_paragraph(meta)
+    else:
+        parts = [
+            str(value)
+            for key, value in item.items()
+            if key not in ("line_num", "comments") and value
+        ]
+        if parts:
+            run = doc.add_paragraph().add_run(", ".join(parts))
+            run.bold = bool(item.get("name"))
+    if comments:
+        for para in str(comments).split("\n\n"):
+            if para.strip():
+                doc.add_paragraph(para.strip())
+
+
 @router.post("/export/docx")
 async def export_docx(
     body: CvExportDocxRequest, user: Annotated[User, Depends(get_current_user)]
@@ -348,9 +377,15 @@ async def export_docx(
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.add_run(data["headline"]).font.size = Pt(14)
 
+    if data.get("contact_details"):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.add_run(str(data["contact_details"])).font.size = Pt(10)
+
     for section_key in [
         "self_summary",
         "experience",
+        "tech_stack",
         "education",
         "skills",
         "languages",
@@ -363,16 +398,20 @@ async def export_docx(
         "other",
     ]:
         section_data = data.get(section_key, "")
+        if not section_data:
+            continue
+        heading_para = doc.add_heading(section_key.replace("_", " ").title(), level=2)
+        heading_para.runs[0].font.color.rgb = RGBColor.from_string(accent)
+        if isinstance(section_data, list):
+            for item in section_data:
+                if isinstance(item, dict):
+                    _add_docx_item(doc, section_key, item)
+            continue
         if isinstance(section_data, dict):
             section_data = section_data.get("en", "") or section_data.get("es", "")
-        if section_data:
-            heading_para = doc.add_heading(
-                section_key.replace("_", " ").title(), level=2
-            )
-            heading_para.runs[0].font.color.rgb = RGBColor.from_string(accent)
-            for para in section_data.split("\n\n"):
-                if para.strip():
-                    doc.add_paragraph(para.strip())
+        for para in str(section_data).split("\n\n"):
+            if para.strip():
+                doc.add_paragraph(para.strip())
 
     buf = BytesIO()
     await asyncio.to_thread(doc.save, buf)
