@@ -55,13 +55,13 @@ Two GitHub Actions workflows run on a daily cron (`0 9 * * *`), one per provider
 
 All workflows operate on the same underlying data: who the user is, what their CV contains, what the conversation history is. A single `TypedDict` in `graph/state.py` is the only state schema in the project.
 
-Workflow-specific fields (`job_description`, `company_name`, `application_intent`) are present in the shared schema with `None` defaults. A node that does not need a field ignores it. No workflow defines its own state. New fields are added to `CareerBloomState` only.
+Workflow-specific fields (`job_description`, `company_name`) are present in the shared schema with `None` defaults. A node that does not need a field ignores it. No workflow defines its own state. New fields are added to `CareerBloomState` only.
 
 ## `.stream()` for user-facing calls, `.invoke()` for internal calls
 
 `.stream()` for any LLM call whose output goes directly to the user. Users see responses rendered token by token — waiting for the full response degrades the experience on longer outputs.
 
-`.invoke()` for internal classification calls where a complete result is required before the graph can route to the next node, such as detecting application intent. Streaming a classification response and parsing it mid-stream adds complexity with no user-facing benefit.
+`.invoke()` for internal calls where a complete result is required before the graph can route to the next node. Streaming an internal response and parsing it mid-stream adds complexity with no user-facing benefit.
 
 ## Service layer owns state assembly
 
@@ -84,5 +84,5 @@ CareerBloom uses Tavily for external company research in the job compatibility w
 - Result: Tavily answer field if present, fallback to first 2 result snippets
 - Scope: job_compatibility workflow only in v1
 - v2: extend to any workflow when user triggers with "search online", "look this up", "think deep"
-- Node sequence: cv_context → career_context → company_research → input_validation → llm_call → output_validation → application_intent
+- Node sequence: cv_context → career_context → company_research → input_validation → llm_call → output_validation
 

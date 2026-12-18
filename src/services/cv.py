@@ -64,7 +64,6 @@ async def stream_cv_chat(
         job_description=None,
         job_title=None,
         company_name=None,
-        application_intent=None,
         career_context=None,
         retry_count=0,
     )

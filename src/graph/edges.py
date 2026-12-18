@@ -21,11 +21,3 @@ def after_output_validation(state: CareerBloomState) -> str:
     if _retry_available(state):
         return "llm_call"
     return END
-
-
-def after_output_validation_with_intent(state: CareerBloomState) -> str:
-    if _retry_available(state):
-        return "llm_call"
-    if state.get("response") == SAFE_RESPONSE_FAILURE:
-        return END
-    return "application_intent"

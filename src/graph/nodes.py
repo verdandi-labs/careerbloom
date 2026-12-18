@@ -1,12 +1,10 @@
 import logging
 import time
-from uuid import UUID
 
 from langchain_core.callbacks import adispatch_custom_event
 from langchain_core.messages import HumanMessage, SystemMessage
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from applications.repository import ApplicationRepository
 from graph.security import (
     MAX_STRIKES,
     SAFE_RESPONSE_FAILURE,
@@ -260,29 +258,6 @@ async def output_validation_node(
     return {}
 
 
-async def application_intent_node(
-    state: CareerBloomState,
-    db: AsyncSession,
-) -> dict:
-    response = state.get("response", "")
-
-    if response in (SAFE_RESPONSE_FAILURE, STRIKE_BLOCK_MESSAGE):
-        return {}
-
-    try:
-        repo = ApplicationRepository(db)
-        await repo.create_if_not_duplicate(
-            UUID(state["user_id"]),
-            state.get("job_title"),
-            state.get("company_name"),
-        )
-    except Exception:  # noqa: BLE001
-        logger.warning("Failed to save application for user %s", state["user_id"])
-        return {}
-
-    return {"application_intent": True}
-
-
 async def company_research_node(
     state: CareerBloomState,
     db: AsyncSession,
@@ -333,5 +308,5 @@ async def _log_event(
             },
         )
         await db.commit()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.warning("Failed to write log entry for user %s", user_id)

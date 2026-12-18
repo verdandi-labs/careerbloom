@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
+from applications.schemas import ApplicationFields
 from cv.schemas import TEXT_FIELDS
 
 
@@ -37,7 +38,7 @@ class MessageResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class CoverLetterSuggestion(BaseModel):
+class CoverLetterSuggestion(ApplicationFields):
     type: Literal["cover_letter"]
     text: str = Field(..., max_length=5000)
 

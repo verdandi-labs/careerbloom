@@ -80,7 +80,6 @@ async def stream_job_compatibility(
         job_description=None,
         job_title=job_title,
         company_name=company_name,
-        application_intent=None,
         career_context=career_context,
         retry_count=0,
     )

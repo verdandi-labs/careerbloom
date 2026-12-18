@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from applications.repository import ApplicationRepository
 from cover_letters.repository import CoverLetterRepository
 from cover_letters.schemas import CoverLetterResponse, SaveCoverLetterRequest
 from shared.deps import get_current_user, get_db_for_current_user
@@ -24,6 +25,12 @@ async def save_letter(
 ):
     repo = CoverLetterRepository(db)
     letter = await repo.create(user.user_id, body.name, body.text)
+    applications = ApplicationRepository(db)
+    await applications.create_if_not_duplicate(
+        user.user_id,
+        body.job_title,
+        body.company_name,
+    )
     return CoverLetterResponse.model_validate(letter)
 
 

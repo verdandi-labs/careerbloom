@@ -2,6 +2,10 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Briefcase, Check, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
+import {
+  APPLICATION_FIELD_MAX_LENGTH,
+  validateApplicationFields,
+} from "@/lib/application-fields";
 import { type MessagePayload } from "@/hooks/useChat";
 import { ChatPanel } from "@/components/ChatPanel";
 
@@ -33,20 +37,28 @@ function ApplyCard() {
   const [jobTitle, setJobTitle] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [state, setState] = useState<ApplyState>("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
   async function save() {
+    const fieldErr = validateApplicationFields(jobTitle, companyName);
+    if (fieldErr) {
+      setErrorMsg(fieldErr);
+      return;
+    }
+    setErrorMsg("");
     setState("saving");
     try {
       const res = await api<{ created: boolean }>("/applications", {
         method: "POST",
         json: {
-          job_title: jobTitle.trim() || null,
-          company_name: companyName.trim() || null,
+          job_title: jobTitle.trim(),
+          company_name: companyName.trim(),
         },
       });
       setState(res.created ? "saved" : "duplicate");
     } catch {
       setState("error");
+      setErrorMsg("Couldn't save to your applications, please try again");
     }
   }
 
@@ -54,14 +66,14 @@ function ApplyCard() {
   if (state === "saved") {
     return (
       <p className="rounded-3xl border border-white/60 bg-white/70 px-4 py-3 text-xs text-foreground/70 backdrop-blur">
-        Saved to your applications.
+        Saved to your applications
       </p>
     );
   }
   if (state === "duplicate") {
     return (
       <p className="rounded-3xl border border-white/60 bg-white/70 px-4 py-3 text-xs text-foreground/70 backdrop-blur">
-        Already in your applications.
+        Already in your applications
       </p>
     );
   }
@@ -76,23 +88,23 @@ function ApplyCard() {
         <input
           value={jobTitle}
           onChange={(e) => setJobTitle(e.target.value)}
+          disabled={state === "saving"}
+          maxLength={APPLICATION_FIELD_MAX_LENGTH}
           placeholder="Role"
           aria-label="Role"
-          className="w-full rounded-2xl bg-white/85 px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-secondary sm:w-44"
+          className="w-full rounded-2xl bg-white/85 px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-secondary disabled:opacity-60 sm:w-44"
         />
         <input
           value={companyName}
           onChange={(e) => setCompanyName(e.target.value)}
+          disabled={state === "saving"}
+          maxLength={APPLICATION_FIELD_MAX_LENGTH}
           placeholder="Company"
           aria-label="Company"
-          className="w-full rounded-2xl bg-white/85 px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-secondary sm:w-44"
+          className="w-full rounded-2xl bg-white/85 px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-secondary disabled:opacity-60 sm:w-44"
         />
       </div>
-      {state === "error" && (
-        <p className="text-xs text-destructive">
-          Couldn't save to your applications, please try again
-        </p>
-      )}
+      {errorMsg && <p className="text-xs text-destructive">{errorMsg}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => void save()}

@@ -48,7 +48,6 @@ async def stream_career_direction(
         job_description=None,
         job_title=None,
         company_name=None,
-        application_intent=None,
         career_context=None,
         retry_count=0,
     )

@@ -65,7 +65,6 @@ async def stream_cover_letter(
         job_description=None,
         job_title=job_title,
         company_name=company_name,
-        application_intent=None,
         career_context=None,
         retry_count=0,
     )

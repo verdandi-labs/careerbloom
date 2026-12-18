@@ -16,8 +16,8 @@ class ApplicationRepository:
     async def create_if_not_duplicate(
         self,
         user_id: UUID,
-        job_title: str | None,
-        company_name: str | None,
+        job_title: str,
+        company_name: str,
     ) -> Application | None:
         cutoff = datetime.now(UTC) - timedelta(days=DUPLICATE_WINDOW_DAYS)
         result = await self.db.execute(

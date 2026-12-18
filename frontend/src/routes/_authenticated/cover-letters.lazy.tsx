@@ -347,13 +347,24 @@ function ConversationView({
 }) {
   const qc = useQueryClient();
 
-  async function saveLetter(text: string, name: string): Promise<boolean> {
+  async function saveLetter(
+    text: string,
+    name: string,
+    jobTitle: string,
+    companyName: string,
+  ): Promise<boolean> {
     try {
       await api("/cover-letters/save", {
         method: "POST",
-        json: { text, name: name || null },
+        json: {
+          text,
+          name: name || null,
+          job_title: jobTitle,
+          company_name: companyName,
+        },
       });
       await qc.invalidateQueries({ queryKey: ["cover-letters"] });
+      await qc.invalidateQueries({ queryKey: ["applications"] });
       return true;
     } catch {
       return false;
@@ -387,18 +398,13 @@ function ConversationView({
         placeholder="Which role are you applying for?"
         mapMessage={mapMessage}
         className="flex-1"
-        renderMessageExtra={(msg, send, _isLast, messages) => {
+        renderMessageExtra={(msg, send) => {
           const s = (msg as Msg).suggestion;
           if (!s || s.type !== "cover_letter") return null;
-          const recentAssistantTexts = messages
-            .filter((m) => m.role === "assistant")
-            .slice(-3)
-            .map((m) => m.content);
           return (
             <CoverLetterSuggestionCard
               suggestion={s as CoverLetterSuggestion}
               onSave={saveLetter}
-              recentAssistantTexts={recentAssistantTexts}
               onDislike={() =>
                 send(
                   "I don't like this suggestion, ask me questions to understand what I'm looking for",
