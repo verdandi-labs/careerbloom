@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChatPanel } from "@/components/ChatPanel";
 import { api, errorMessage } from "@/lib/api";
@@ -36,12 +36,20 @@ function ConversationPage() {
   const qc = useQueryClient();
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveErr, setSaveErr] = useState("");
+  const [saveMsg, setSaveMsg] = useState("");
+
+  useEffect(() => {
+    if (!saveMsg) return;
+    const timeout = setTimeout(() => setSaveMsg(""), 4000);
+    return () => clearTimeout(timeout);
+  }, [saveMsg]);
 
   async function saveAsCareerDirection(content: string) {
-    if (!conversationId) return;
+    if (!conversationId || savingId !== null) return;
     const trimmed = content.trim();
     setSavingId(content);
     setSaveErr("");
+    setSaveMsg("");
     try {
       if (trimmed.length < 20) {
         setSaveErr("Career direction must be at least 20 characters.");
@@ -51,7 +59,10 @@ function ConversationPage() {
         method: "POST",
         json: { summary: trimmed.slice(0, 500) },
       });
-      await qc.invalidateQueries({ queryKey: ["career-direction"] });
+      setSaveMsg("Saved as your career direction");
+      void qc
+        .invalidateQueries({ queryKey: ["career-direction"] })
+        .catch(() => {});
     } catch (e) {
       setSaveErr(
         errorMessage(e, "Couldn't save career direction, please try again"),
@@ -77,8 +88,19 @@ function ConversationPage() {
         </div>
       </header>
       {saveErr && (
-        <p className="mt-3 rounded-2xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+        <p
+          role="alert"
+          className="mt-3 rounded-2xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive"
+        >
           {saveErr}
+        </p>
+      )}
+      {saveMsg && (
+        <p
+          role="status"
+          className="mt-3 rounded-2xl bg-green/10 px-4 py-2.5 text-sm text-green"
+        >
+          {saveMsg}
         </p>
       )}
       <ChatPanel
@@ -94,7 +116,7 @@ function ConversationPage() {
           return (
             <button
               onClick={() => void saveAsCareerDirection(s.summary)}
-              disabled={savingId === s.summary}
+              disabled={savingId !== null}
               className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs text-background hover:opacity-80 transition disabled:opacity-50"
             >
               {savingId === s.summary ? (
