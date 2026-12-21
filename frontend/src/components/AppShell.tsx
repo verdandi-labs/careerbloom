@@ -9,8 +9,15 @@ import {
   LogOut,
   Compass,
   Briefcase,
+  ClipboardList,
 } from "lucide-react";
-import { useRef, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useSignOut } from "@/features/auth";
 import { isSupportedCvFile, useCvUploadStore } from "@/features/cv";
 
@@ -21,6 +28,7 @@ const nav = [
   { to: "/cover-letters", label: "Cover Letters", icon: Mail },
   { to: "/career-direction", label: "Career Direction", icon: Compass },
   { to: "/job-compatibility", label: "Job Compatibility", icon: Briefcase },
+  { to: "/applications", label: "Applications", icon: ClipboardList },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -30,6 +38,55 @@ export function AppShell({ children }: { children: ReactNode }) {
   const signOut = useSignOut();
   const setUploadFile = useCvUploadStore((state) => state.setFile);
   const uploadInputRef = useRef<HTMLInputElement>(null);
+  const mobileNavScrollRef = useRef<HTMLDivElement>(null);
+  const activeMobileNavItemRef = useRef<HTMLAnchorElement>(null);
+  const [mobileNavEdges, setMobileNavEdges] = useState({
+    left: false,
+    right: false,
+  });
+
+  const updateMobileNavEdges = useCallback(() => {
+    const scroller = mobileNavScrollRef.current;
+    if (!scroller) return;
+    const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+    setMobileNavEdges((current) => {
+      const next = {
+        left: scroller.scrollLeft > 1,
+        right: maxScroll - scroller.scrollLeft > 1,
+      };
+      return current.left === next.left && current.right === next.right
+        ? current
+        : next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const scroller = mobileNavScrollRef.current;
+    if (!scroller) return;
+    const frame = window.requestAnimationFrame(updateMobileNavEdges);
+    scroller.addEventListener("scroll", updateMobileNavEdges, {
+      passive: true,
+    });
+    window.addEventListener("resize", updateMobileNavEdges);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      scroller.removeEventListener("scroll", updateMobileNavEdges);
+      window.removeEventListener("resize", updateMobileNavEdges);
+    };
+  }, [updateMobileNavEdges]);
+
+  useEffect(() => {
+    const scroller = mobileNavScrollRef.current;
+    const activeItem = activeMobileNavItemRef.current;
+    if (!scroller || !activeItem || scroller.clientWidth === 0) return;
+    const scrollerRect = scroller.getBoundingClientRect();
+    const itemRect = activeItem.getBoundingClientRect();
+    const target =
+      scroller.scrollLeft +
+      (itemRect.left - scrollerRect.left) -
+      (scroller.clientWidth - itemRect.width) / 2;
+    scroller.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+  }, [pathname]);
 
   function handleUploadPick(selected: File) {
     if (!isSupportedCvFile(selected)) return;
@@ -125,28 +182,47 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <nav className="glass-strong fixed inset-x-4 bottom-4 z-20 flex items-stretch justify-around p-2 max-[374px]:p-2.5 md:hidden">
-        {nav.map((item) => {
-          const active = isActive(item.to);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 text-[11px] leading-tight [hyphens:auto] max-[374px]:px-0 ${
-                active
-                  ? "bg-accent text-accent-foreground"
-                  : "text-foreground/70"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="text-center [overflow-wrap:anywhere]">
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="fixed inset-x-4 bottom-4 z-20 md:hidden">
+        <div className="relative">
+          <nav
+            ref={mobileNavScrollRef}
+            aria-label="Primary"
+            className="glass-strong flex items-stretch gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[374px]:p-2.5"
+          >
+            {nav.map((item) => {
+              const active = isActive(item.to);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  ref={active ? activeMobileNavItemRef : undefined}
+                  className={`flex min-h-11 min-w-[4.75rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-1 text-[11px] leading-tight transition-colors ${
+                    active
+                      ? "bg-accent text-accent-foreground"
+                      : "text-foreground/70"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="text-center">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          {mobileNavEdges.left && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-10 rounded-l-[20px] bg-gradient-to-r from-background via-background/80 to-transparent"
+            />
+          )}
+          {mobileNavEdges.right && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 rounded-r-[20px] bg-gradient-to-l from-background via-background/80 to-transparent"
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

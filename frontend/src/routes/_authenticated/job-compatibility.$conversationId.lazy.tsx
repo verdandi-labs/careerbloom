@@ -1,6 +1,8 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Briefcase, Check, Loader2 } from "lucide-react";
+import { APPLICATIONS_QUERY_KEY } from "@/features/applications/constants";
 import { api } from "@/lib/api";
 import {
   APPLICATION_FIELD_MAX_LENGTH,
@@ -34,6 +36,7 @@ type ApplyState =
   "idle" | "saving" | "saved" | "duplicate" | "dismissed" | "error";
 
 function ApplyCard() {
+  const qc = useQueryClient();
   const [jobTitle, setJobTitle] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [state, setState] = useState<ApplyState>("idle");
@@ -56,6 +59,7 @@ function ApplyCard() {
         },
       });
       setState(res.created ? "saved" : "duplicate");
+      void qc.invalidateQueries({ queryKey: APPLICATIONS_QUERY_KEY });
     } catch {
       setState("error");
       setErrorMsg("Couldn't save to your applications, please try again");

@@ -8,6 +8,7 @@ import {
   CoverLetterSuggestionCard,
   type CoverLetterSuggestion,
 } from "@/components/CoverLetterSuggestionCard";
+import { APPLICATIONS_QUERY_KEY } from "@/features/applications/constants";
 import { API_BASE, api, errorMessage } from "@/lib/api";
 import { type MessagePayload } from "@/hooks/useChat";
 import { useDeleteConversation } from "@/hooks/useDeleteConversation";
@@ -364,7 +365,7 @@ function ConversationView({
         },
       });
       await qc.invalidateQueries({ queryKey: ["cover-letters"] });
-      await qc.invalidateQueries({ queryKey: ["applications"] });
+      await qc.invalidateQueries({ queryKey: APPLICATIONS_QUERY_KEY });
       return true;
     } catch {
       return false;
