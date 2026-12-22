@@ -20,6 +20,7 @@ from config import get_settings
 from cover_letters.router import router as cover_letters_router
 from cv.router import router as cv_router
 from database import dispose_engine, ensure_schema
+from metrics import setup_metrics, warn_if_multiprocess_workers
 from models.router import router as models_router
 from shared.limiter import limiter
 
@@ -71,6 +72,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logging.getLogger().addFilter(ScrubFilter())
+    warn_if_multiprocess_workers()
     import chat.models  # noqa: F401
     import shared.models.applications
     import shared.models.career_direction
@@ -91,7 +93,7 @@ settings = get_settings()
 
 app = FastAPI(
     title="CareerBloom API",
-    version="1.0.0",
+    version=settings.APP_VERSION,
     lifespan=lifespan,
 )
 
@@ -134,6 +136,15 @@ app.include_router(models_router, prefix=settings.API_V1_PREFIX)
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+setup_metrics(
+    app,
+    token=settings.METRICS_TOKEN,
+    previous_token=settings.METRICS_TOKEN_PREVIOUS,
+    version=settings.APP_VERSION,
+    commit=settings.APP_COMMIT,
+)
 
 
 frontend_dist = Path(__file__).resolve().parent / "frontend" / "dist"

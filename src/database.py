@@ -14,6 +14,9 @@ from sqlalchemy.orm import DeclarativeBase
 
 from config import get_settings
 
+DB_POOL_SIZE = 5
+DB_MAX_OVERFLOW = 10
+
 
 class Base(DeclarativeBase):
     pass
@@ -28,8 +31,8 @@ def get_engine() -> AsyncEngine:
     return create_async_engine(
         url,
         echo=False,
-        pool_size=5,
-        max_overflow=10,
+        pool_size=DB_POOL_SIZE,
+        max_overflow=DB_MAX_OVERFLOW,
         pool_pre_ping=True,
         connect_args={"ssl": ssl.create_default_context(cafile=certifi.where())},
     )

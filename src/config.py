@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     CORS_ORIGINS: str = "http://localhost:5173,https://careerbloom-e5ne.onrender.com"
     API_V1_PREFIX: str = "/api/v1"
+    METRICS_TOKEN: str = ""
+    METRICS_TOKEN_PREVIOUS: str = ""
+    APP_VERSION: str = "1.0.0"
+    APP_COMMIT: str = ""
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 
