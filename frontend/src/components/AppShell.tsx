@@ -32,6 +32,8 @@ const nav = [
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
+const mobileNav = nav.filter((item) => item.to !== "/settings");
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
@@ -159,6 +161,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Upload className="h-3.5 w-3.5" />
               Upload CV
             </button>
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              title="Settings"
+              className="grid h-11 w-11 place-items-center rounded-full bg-white/60 text-foreground transition-colors hover:bg-white md:hidden"
+            >
+              <Settings className="h-4 w-4" />
+            </Link>
             <button
               onClick={handleSignOut}
               title="Sign out"
@@ -181,7 +191,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Primary"
             className="glass-strong flex items-stretch gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[374px]:p-2.5"
           >
-            {nav.map((item) => {
+            {mobileNav.map((item) => {
               const active = isActive(item.to);
               const Icon = item.icon;
               return (
