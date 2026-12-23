@@ -79,27 +79,6 @@ function Dashboard() {
           </div>
         </article>
 
-        <article className="bg-secondary/70 backdrop-blur-md flex flex-col p-6 rounded-[20px] shadow-[0_16px_40px_-18px_rgba(248,175,166,0.8)] lg:col-span-4">
-          <div className="flex items-start justify-between">
-            <div>
-              <h2 className="font-display text-2xl">
-                Improve your CV with Bloom
-              </h2>
-              <p className="mt-0.5 text-xs text-foreground/70">
-                Chat with Bloom to tailor your CV. It will update automatically.
-              </p>
-            </div>
-            <FileText className="h-5 w-5 text-foreground/70" />
-          </div>
-
-          <Link
-            to="/cv-chat"
-            className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-foreground py-3 text-sm font-medium text-background"
-          >
-            Chat with Bloom → <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </article>
-
         <article className="glass flex flex-col p-6 lg:col-span-4">
           <div className="mb-5 flex items-start justify-between">
             <div>
@@ -121,6 +100,27 @@ function Dashboard() {
             className="mt-auto flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-medium text-secondary-foreground opacity-70"
           >
             Need help choosing a role?
+          </Link>
+        </article>
+
+        <article className="bg-secondary/70 backdrop-blur-md flex flex-col p-6 rounded-[20px] shadow-[0_16px_40px_-18px_rgba(248,175,166,0.8)] lg:col-span-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 className="font-display text-2xl">
+                Improve your CV with Bloom
+              </h2>
+              <p className="mt-0.5 text-xs text-foreground/70">
+                Chat with Bloom to tailor your CV. It will update automatically.
+              </p>
+            </div>
+            <FileText className="h-5 w-5 text-foreground/70" />
+          </div>
+
+          <Link
+            to="/cv-chat"
+            className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-foreground py-3 text-sm font-medium text-background"
+          >
+            Chat with Bloom → <ArrowUpRight className="h-4 w-4" />
           </Link>
         </article>
       </section>
