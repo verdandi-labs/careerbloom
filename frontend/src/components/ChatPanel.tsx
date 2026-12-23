@@ -186,9 +186,15 @@ export function ChatPanel<T extends BaseMsg>({
           <Send className="h-4 w-4" />
         </button>
       </form>
-      <p className="mt-1 pl-2 text-[9px] leading-none text-sage select-none">
-        Powered by AI
-      </p>
+      <div className="mt-[17px] -mb-[7px] flex items-center gap-1.5 pl-2 text-[9px] leading-none text-sage select-none">
+        <img
+          src="/logo_bw.png"
+          alt=""
+          aria-hidden="true"
+          className="h-4 w-4 object-contain"
+        />
+        <span>Powered by AI</span>
+      </div>
     </div>
   );
 }
