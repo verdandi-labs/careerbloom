@@ -52,10 +52,10 @@ function ConversationPage() {
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
-            <h1 className="font-display text-2xl">Bloom your AI coach</h1>
+            <h1 className="font-display text-2xl">CV Review</h1>
             <p className="text-xs text-foreground/60">
               {cvLoaded
-                ? "I've read your CV. Let's make it shine."
+                ? "I've read your CV, let's enhance it together"
                 : "Upload your CV anytime I'll learn it."}
             </p>
           </div>

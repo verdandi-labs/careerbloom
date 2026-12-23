@@ -82,7 +82,8 @@ function ConversationPage() {
           <div>
             <h1 className="font-display text-2xl">My Career Direction</h1>
             <p className="text-xs text-foreground/60">
-              Tell CareerBloom what's next for you so it can tailor its advice.
+              Tell Bloom what's the next step in your career so it can tailor
+              its advice
             </p>
           </div>
         </div>
