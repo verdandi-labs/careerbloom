@@ -2,7 +2,10 @@ import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useSession, useSignOut } from "@/features/auth";
+import { api, errorMessage } from "@/lib/api";
 import { LogOut, Trash2 } from "lucide-react";
+
+const DELETE_CONFIRMATION = "Delete my account";
 
 export const Route = createLazyFileRoute("/_authenticated/settings")({
   component: SettingsPage,
@@ -12,7 +15,10 @@ function SettingsPage() {
   const navigate = useNavigate();
   const { data: user } = useSession();
   const signOutFn = useSignOut();
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const canDelete = deleteConfirmation.trim() === DELETE_CONFIRMATION;
 
   async function signOut() {
     await signOutFn();
@@ -20,8 +26,20 @@ function SettingsPage() {
   }
 
   async function deleteAccount() {
-    await signOutFn();
-    navigate({ to: "/" });
+    if (!canDelete || deleting) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await api("/auth/account", { method: "DELETE" });
+      await signOutFn();
+      navigate({ to: "/" });
+    } catch (e) {
+      setDeleteError(
+        errorMessage(e, "Couldn't delete your account, please try again"),
+      );
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -66,29 +84,37 @@ function SettingsPage() {
           This clears your CV, edits, and cover letters. There's no undo. go
           softly.
         </p>
-        {!confirmDelete ? (
-          <button
-            onClick={() => setConfirmDelete(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-red-100 px-4 py-2 text-sm text-red-700 hover:bg-red-200"
+        <div className="space-y-2">
+          <label
+            htmlFor="delete-account-confirmation"
+            className="text-xs text-foreground/70"
           >
-            <Trash2 className="h-4 w-4" /> Delete my account
-          </button>
-        ) : (
+            Type{" "}
+            <span className="font-medium text-foreground">
+              {DELETE_CONFIRMATION}
+            </span>{" "}
+            to confirm
+          </label>
           <div className="flex flex-wrap gap-2">
+            <input
+              id="delete-account-confirmation"
+              value={deleteConfirmation}
+              onChange={(e) => setDeleteConfirmation(e.target.value)}
+              autoComplete="off"
+              className="min-w-56 flex-1 rounded-full border border-white/60 bg-white/70 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-red-200"
+            />
             <button
-              onClick={() => setConfirmDelete(false)}
-              className="rounded-full bg-white/70 px-4 py-2 text-sm"
-            >
-              Never mind
-            </button>
-            <button
+              type="button"
               onClick={deleteAccount}
-              className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm text-white"
+              disabled={!canDelete || deleting}
+              className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Trash2 className="h-4 w-4" /> Yes, delete everything
+              <Trash2 className="h-4 w-4" />
+              {deleting ? "Deleting..." : "Delete my account"}
             </button>
           </div>
-        )}
+          {deleteError && <p className="text-xs text-red-700">{deleteError}</p>}
+        </div>
       </section>
     </AppShell>
   );

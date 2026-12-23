@@ -1,6 +1,5 @@
 import { createLazyFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { getOrCreateCareerDirection } from "@/lib/chat";
 import { AppShell } from "@/components/AppShell";
 import { api } from "@/lib/api";
 import { useSession } from "@/features/auth";
@@ -19,12 +18,6 @@ import {
 export const Route = createLazyFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
-
-const coverLetters = [
-  { title: "Product Designer", company: "Figma", date: "Jun 18" },
-  { title: "UX Researcher", company: "Notion", date: "Jun 12" },
-  { title: "Brand Strategist", company: "Aesop", date: "May 30" },
-];
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -109,69 +102,28 @@ function Dashboard() {
         </article>
 
         <article className="glass flex flex-col p-6 lg:col-span-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-foreground/70" />
-              <h2 className="font-display text-2xl">Cover Letters</h2>
+          <div className="mb-5 flex items-start justify-between">
+            <div>
+              <h2 className="font-display text-2xl">You are on your way</h2>
+              <p className="mt-2 text-base text-foreground/70">
+                Small steps towards achieving your goals
+              </p>
             </div>
-            <span className="rounded-full bg-secondary/40 px-2.5 py-0.5 text-[11px]">
-              {coverLetters.length}
-            </span>
+            <img
+              src="/logo.png"
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-10 object-contain"
+            />
           </div>
-
-          <ul className="mt-4 flex-1 divide-y divide-white/40">
-            {coverLetters.map((l) => (
-              <li
-                key={l.title}
-                className="flex items-center justify-between py-2.5 text-sm"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{l.title}</p>
-                  <p className="truncate text-[11px] text-foreground/55">
-                    {l.company}
-                  </p>
-                </div>
-                <span className="ml-3 shrink-0 text-[11px] text-foreground/50">
-                  {l.date}
-                </span>
-              </li>
-            ))}
-          </ul>
 
           <Link
             to="/cover-letters"
-            className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-medium text-secondary-foreground"
+            className="mt-auto flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-medium text-secondary-foreground"
           >
             <Mail className="h-4 w-4" /> New cover letter
           </Link>
         </article>
-
-        <button
-          type="button"
-          onClick={async () => {
-            const id = await getOrCreateCareerDirection();
-            if (id)
-              navigate({
-                to: "/career-direction",
-              });
-          }}
-          className="group relative flex flex-col justify-between overflow-hidden rounded-[20px] border border-white/40 bg-white/30 p-6 text-left backdrop-blur-xl shadow-[0_16px_40px_-18px_rgba(248,175,166,0.6)] transition hover:bg-white/40 lg:col-span-8 min-h-[200px]"
-        >
-          <div className="flex items-start justify-between text-xs">
-            <div className="grid h-8 w-8 place-items-center rounded-full border border-foreground/30">
-              <Sparkles className="h-3.5 w-3.5" />
-            </div>
-            <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </div>
-          <div>
-            <h3 className="font-display text-3xl leading-tight">
-              You are on your way
-            </h3>
-            <p className="mt-2 text-sm text-foreground/70">
-              Small steps towards achieving your goals
-            </p>
-          </div>
-        </button>
       </section>
     </AppShell>
   );
