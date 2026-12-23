@@ -6,13 +6,7 @@ import { useSession } from "@/features/auth";
 
 const background = "/blossom.jpg";
 
-import {
-  ArrowUpRight,
-  Sparkles,
-  FileText,
-  Globe2,
-  Loader2,
-} from "lucide-react";
+import { Globe2, Loader2 } from "lucide-react";
 
 export const Route = createLazyFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -62,28 +56,13 @@ function Dashboard() {
             Your story is taking shape beautifully. A few small touches today
             and your next chapter is ready to share.
           </p>
-
-          <div className="mt-7 flex flex-wrap gap-2">
-            <Link
-              to="/cv-chat"
-              className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm text-background"
-            >
-              <Sparkles className="h-4 w-4" /> Talk to your coach
-            </Link>
-            <Link
-              to="/cv-editor"
-              className="inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2.5 text-sm text-secondary-foreground"
-            >
-              Open CV Builder <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
         </article>
 
         <article className="glass flex flex-col p-6 lg:col-span-4">
           <div className="mb-5 flex items-start justify-between">
             <div>
               <h2 className="font-display text-2xl">You are on your way</h2>
-              <p className="mt-2 text-base text-foreground/70">
+              <p className="mt-2 text-sm text-foreground/70">
                 Small steps towards achieving your goals
               </p>
             </div>
@@ -104,24 +83,30 @@ function Dashboard() {
         </article>
 
         <article className="bg-secondary/70 backdrop-blur-md flex flex-col p-6 rounded-[20px] shadow-[0_16px_40px_-18px_rgba(248,175,166,0.8)] lg:col-span-4">
-          <div className="flex items-start justify-between">
+          <div className="mb-5 flex items-start justify-between">
             <div>
-              <h2 className="font-display text-2xl">
-                Improve your CV with Bloom
-              </h2>
-              <p className="mt-0.5 text-xs text-foreground/70">
-                Chat with Bloom to tailor your CV. It will update automatically.
+              <h2 className="font-display text-2xl">Enhance your CV</h2>
+              <p className="mt-2 text-sm text-foreground/70">
+                Chat with Bloom and your CV updates automatically, or edit it
+                yourself
               </p>
             </div>
-            <FileText className="h-5 w-5 text-foreground/70" />
           </div>
 
-          <Link
-            to="/cv-chat"
-            className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-foreground py-3 text-sm font-medium text-background"
-          >
-            Chat with Bloom → <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          <div className="mt-auto flex items-center justify-center gap-2">
+            <Link
+              to="/cv-chat"
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm text-background"
+            >
+              Edit it with Bloom
+            </Link>
+            <Link
+              to="/cv-editor"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm text-foreground"
+            >
+              Write it myself
+            </Link>
+          </div>
         </article>
       </section>
     </AppShell>
