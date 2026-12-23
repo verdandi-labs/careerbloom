@@ -8,7 +8,6 @@ import {
   type CvSuggestion,
   type CvRowSuggestion,
 } from "@/components/CvSuggestionCard";
-import { Sparkles } from "lucide-react";
 
 export const Route = createLazyFileRoute(
   "/_authenticated/cv-chat/$conversationId",
@@ -49,7 +48,12 @@ function ConversationPage() {
       <header className="flex items-center justify-between gap-3 border-b border-white/40 pb-4">
         <div className="flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
-            <Sparkles className="h-4 w-4" />
+            <img
+              src="/logo.png"
+              alt=""
+              aria-hidden="true"
+              className="h-9 w-9 object-contain"
+            />
           </div>
           <div>
             <h1 className="font-display text-2xl">CV Review</h1>

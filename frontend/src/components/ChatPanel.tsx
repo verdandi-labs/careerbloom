@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Send, Sparkles } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import { useChat, type MessagePayload } from "@/hooks/useChat";
 import { getModels, type Feature } from "@/lib/chat";
 
@@ -97,7 +97,12 @@ export function ChatPanel<T extends BaseMsg>({
           >
             {m.role === "assistant" && (
               <div className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
-                <Sparkles className="h-3.5 w-3.5" />
+                <img
+                  src="/logo.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-6 w-6 object-contain"
+                />
               </div>
             )}
             <div className="max-w-[75%] space-y-3">
