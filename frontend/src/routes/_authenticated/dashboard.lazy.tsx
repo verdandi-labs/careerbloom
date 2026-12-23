@@ -10,7 +10,6 @@ import {
   ArrowUpRight,
   Sparkles,
   FileText,
-  Mail,
   Globe2,
   Loader2,
 } from "lucide-react";
@@ -118,10 +117,10 @@ function Dashboard() {
           </div>
 
           <Link
-            to="/cover-letters"
-            className="mt-auto flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-medium text-secondary-foreground"
+            to="/career-direction"
+            className="mt-auto flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-medium text-secondary-foreground opacity-70"
           >
-            <Mail className="h-4 w-4" /> New cover letter
+            Need help choosing a role?
           </Link>
         </article>
       </section>
