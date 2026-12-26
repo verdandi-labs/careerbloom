@@ -1,4 +1,5 @@
 import { createLazyFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { api } from "@/lib/api";
@@ -6,6 +7,18 @@ import { useSession } from "@/features/auth";
 import { Loader2 } from "lucide-react";
 
 const background = "/blossom.jpg";
+
+function firstNameFromFullName(fullName?: string | null): string {
+  const first = fullName?.trim().split(/\s+/)[0];
+  if (!first) return "";
+  if (first === first.toUpperCase()) {
+    return first
+      .split("-")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+      .join("-");
+  }
+  return first.charAt(0).toUpperCase() + first.slice(1);
+}
 
 const BLOOM_CAPABILITIES = [
   {
@@ -42,6 +55,12 @@ function Dashboard() {
   const navigate = useNavigate();
   const { data: user } = useSession();
   const [checked, setChecked] = useState(false);
+  const { data: cv } = useQuery({
+    queryKey: ["cv"],
+    queryFn: () => api<{ full_name?: string | null }>("/cv"),
+    enabled: checked,
+  });
+  const cvName = firstNameFromFullName(cv?.full_name);
 
   useEffect(() => {
     if (!user) return;
@@ -74,9 +93,18 @@ function Dashboard() {
           <p className="text-xs uppercase tracking-[0.25em] text-foreground/60">
             Monday · June 22
           </p>
-          <h1 className="mt-3 max-w-lg font-display text-[44px] leading-[1.02] md:text-[56px]">
-            Welcome back. <span className="italic">Let's keep</span>{" "}
-            <span className="font-bold">blooming</span>
+          <h1 className="mt-3 max-w-lg font-display text-[42px] leading-[1.02] md:text-[54px]">
+            Welcome back
+            {cvName ? (
+              <>
+                , <span>{cvName}</span>
+              </>
+            ) : null}
+            !
+            <span className="block">
+              <span className="italic">Let's keep</span>{" "}
+              <span className="font-bold">blooming</span>
+            </span>
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-foreground/70 md:text-base">
             A few places to start, depending on what you need today
