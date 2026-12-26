@@ -3,10 +3,36 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { api } from "@/lib/api";
 import { useSession } from "@/features/auth";
+import { Loader2 } from "lucide-react";
 
 const background = "/blossom.jpg";
 
-import { Globe2, Loader2 } from "lucide-react";
+const BLOOM_CAPABILITIES = [
+  {
+    label: "Review your CV",
+    text: "Upload your CV, even a rough version, then shape it with Bloom and save the suggestions that sound like you",
+  },
+  {
+    label: "Edit it your way",
+    text: "Adjust any section yourself, save versions, translate your CV and export it as a PDF or DOCX",
+  },
+  {
+    label: "Find your direction",
+    text: "Answer a few thoughtful questions and save a career direction that feels right",
+  },
+  {
+    label: "Write a cover letter",
+    text: "Tailor it to a specific role, grounded in your CV and the company",
+  },
+  {
+    label: "Check a role",
+    text: "See how a job fits your experience and direction, and what could make you a stronger candidate",
+  },
+  {
+    label: "Track applications",
+    text: "Keep the roles you go after in one place and see where each one stands",
+  },
+] as const;
 
 export const Route = createLazyFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -53,9 +79,31 @@ function Dashboard() {
             <span className="font-bold">blooming</span>
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-foreground/70 md:text-base">
-            Your story is taking shape beautifully. A few small touches today
-            and your next chapter is ready to share.
+            A few places to start, depending on what you need today
           </p>
+
+          <div className="mt-7">
+            <h2 className="font-display text-xl">What you can do:</h2>
+            <ul className="mx-auto mt-4 grid max-w-2xl gap-x-8 gap-y-3 sm:grid-cols-2">
+              {BLOOM_CAPABILITIES.map((item) => (
+                <li
+                  key={item.label}
+                  className="flex gap-2.5 text-left text-sm leading-snug"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mt-[0.4rem] h-1.5 w-1.5 shrink-0 rounded-full bg-sage"
+                  />
+                  <p className="text-foreground/70">
+                    <span className="font-medium text-foreground">
+                      {item.label}.
+                    </span>{" "}
+                    {item.text}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </article>
 
         <article className="glass flex flex-col p-6 lg:col-span-4">
