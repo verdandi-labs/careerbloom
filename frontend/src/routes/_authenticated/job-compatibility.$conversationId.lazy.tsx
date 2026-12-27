@@ -10,6 +10,7 @@ import {
 } from "@/lib/application-fields";
 import { type MessagePayload } from "@/hooks/useChat";
 import { ChatPanel } from "@/components/ChatPanel";
+import { ConversationSurface } from "@/components/ChatWorkspace";
 
 export const Route = createLazyFileRoute(
   "/_authenticated/job-compatibility/$conversationId",
@@ -137,7 +138,7 @@ function ConversationPage() {
   const { conversationId } = Route.useParams();
 
   return (
-    <section className="glass flex min-h-0 flex-col p-6">
+    <ConversationSurface>
       <header className="flex items-center justify-between gap-3 border-b border-white/40 pb-4">
         <div className="flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
@@ -166,6 +167,6 @@ function ConversationPage() {
           return <ApplyCard key={m.id} />;
         }}
       />
-    </section>
+    </ConversationSurface>
   );
 }

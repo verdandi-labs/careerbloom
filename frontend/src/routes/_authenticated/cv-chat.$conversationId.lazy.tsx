@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useChat, type MessagePayload } from "@/hooks/useChat";
 import { ChatPanel } from "@/components/ChatPanel";
+import { ConversationSurface } from "@/components/ChatWorkspace";
 import {
   CvSuggestionCard,
   type CvSuggestion,
@@ -44,7 +45,7 @@ function ConversationPage() {
   const cvLoaded = cv ? Object.values(cv).some(Boolean) : false;
 
   return (
-    <section className="glass flex flex-col p-6 min-h-0">
+    <ConversationSurface>
       <header className="flex items-center justify-between gap-3 border-b border-white/40 pb-4">
         <div className="flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
@@ -87,6 +88,6 @@ function ConversationPage() {
           );
         }}
       />
-    </section>
+    </ConversationSurface>
   );
 }

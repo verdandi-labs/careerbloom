@@ -34,7 +34,13 @@ const nav = [
 
 const mobileNav = nav.filter((item) => item.to !== "/settings");
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  fitViewport = false,
+}: {
+  children: ReactNode;
+  fitViewport?: boolean;
+}) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const signOut = useSignOut();
@@ -105,25 +111,31 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen supports-[height:100dvh]:min-h-dvh">
       <div className="fixed-bg fixed-bg--app" />
-      <div className="relative mx-auto flex max-w-[1500px] flex-col gap-5 p-4 md:p-6">
-        <header className="flex items-center justify-between gap-4 rounded-[28px] bg-secondary/70 px-6 py-3 shadow-[0_18px_50px_-20px_rgba(248,175,166,0.8)] backdrop-blur-md">
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className="font-display text-2xl italic">Career</span>
-            <span className="font-display text-2xl font-bold tracking-tight">
+      <div
+        className={`relative mx-auto flex max-w-[1500px] flex-col gap-5 p-4 md:p-6 ${
+          fitViewport ? "h-dvh min-h-0 short:h-auto" : ""
+        }`}
+      >
+        <header className="flex items-center justify-between gap-2 rounded-[28px] bg-secondary/70 px-3 py-3 shadow-[0_18px_50px_-20px_rgba(248,175,166,0.8)] backdrop-blur-md sm:gap-4 sm:px-6">
+          <Link to="/" className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <span className="font-display text-lg italic sm:text-2xl xl:text-xl 2xl:text-2xl">
+              Career
+            </span>
+            <span className="font-display text-lg font-bold tracking-tight sm:text-2xl xl:text-xl 2xl:text-2xl">
               BLOOM
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-0.5 xl:flex 2xl:gap-1">
             {nav.map((item) => {
               const active = isActive(item.to);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-xs uppercase tracking-[0.18em] transition-colors ${
+                  className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-xs uppercase tracking-[0.04em] transition-colors 2xl:px-4 2xl:tracking-[0.14em] ${
                     active
                       ? "bg-accent text-accent-foreground"
                       : "text-foreground/80 hover:text-foreground"
@@ -135,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <input
               ref={uploadInputRef}
               type="file"
@@ -165,7 +177,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               to="/settings"
               aria-label="Settings"
               title="Settings"
-              className="grid h-11 w-11 place-items-center rounded-full bg-white/60 text-foreground transition-colors hover:bg-white md:hidden"
+              className="grid h-11 w-11 place-items-center rounded-full bg-white/60 text-foreground transition-colors hover:bg-white xl:hidden"
             >
               <Settings className="h-4 w-4" />
             </Link>
@@ -179,12 +191,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex min-w-0 flex-1 flex-col gap-5 pb-24 md:pb-0">
+        <main
+          className={`flex min-h-0 min-w-0 flex-1 flex-col gap-5 pb-24 xl:pb-0 ${
+            fitViewport
+              ? "overflow-hidden short:flex-none short:overflow-visible"
+              : ""
+          }`}
+        >
           {children}
         </main>
       </div>
 
-      <div className="fixed inset-x-4 bottom-4 z-20 md:hidden">
+      <div className="fixed inset-x-4 bottom-4 z-20 xl:hidden">
         <div className="relative">
           <nav
             ref={mobileNavScrollRef}

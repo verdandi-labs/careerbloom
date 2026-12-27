@@ -7,12 +7,12 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { AppShell } from "@/components/AppShell";
+import { ChatWorkspace } from "@/components/ChatWorkspace";
 import { ConversationDeleteControl } from "@/components/ConversationDeleteControl";
 import { api, errorMessage } from "@/lib/api";
 import { createConversation } from "@/lib/chat";
 import { useDeleteConversation } from "@/hooks/useDeleteConversation";
-import { MessageCircleHeart, Plus, X, History } from "lucide-react";
+import { MessageCircleHeart, Plus } from "lucide-react";
 
 export const Route = createLazyFileRoute("/_authenticated/cv-chat")({
   component: ChatLayout,
@@ -27,7 +27,6 @@ function ChatLayout() {
   const activeId = params.conversationId;
   const [convs, setConvs] = useState<Conversation[]>([]);
   const [listError, setListError] = useState("");
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const { deletingId, setDeletingId, confirmDelete } = useDeleteConversation({
     items: convs,
     setItems: setConvs,
@@ -98,28 +97,15 @@ function ChatLayout() {
   }
 
   return (
-    <AppShell>
-      <div className="relative flex h-[calc(100vh-9rem)] min-h-0 supports-[height:100dvh]:h-[calc(100dvh-9rem)] gap-4 md:grid md:grid-cols-[280px_1fr]">
-        {drawerOpen && (
+    <ChatWorkspace
+      toggleLabel="History"
+      aside={(closeDrawer) => (
+        <>
           <button
-            aria-label="Close conversation list"
-            onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 z-20 bg-foreground/30 backdrop-blur-sm md:hidden"
-          />
-        )}
-        <aside
-          className={`glass fixed inset-y-2 left-2 z-30 flex w-[min(280px,calc(100vw-4rem))] flex-col p-4 transition-transform duration-200 md:static md:inset-auto md:z-auto md:w-auto md:translate-x-0 ${
-            drawerOpen ? "translate-x-0" : "-translate-x-[110%]"
-          }`}
-        >
-          <button
-            onClick={() => setDrawerOpen(false)}
-            className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full text-foreground/60 hover:bg-white/60 md:hidden"
-          >
-            <X className="h-4 w-4" />
-          </button>
-          <button
-            onClick={handleNew}
+            onClick={() => {
+              closeDrawer();
+              void handleNew();
+            }}
             className="mb-3 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-4 py-2 text-xs uppercase tracking-wider text-background transition hover:scale-[1.01]"
           >
             <Plus className="h-3.5 w-3.5" /> New chat
@@ -148,7 +134,7 @@ function ChatLayout() {
                   <Link
                     to="/cv-chat/$conversationId"
                     params={{ conversationId: c.id }}
-                    onClick={() => setDrawerOpen(false)}
+                    onClick={closeDrawer}
                     className="flex flex-1 items-center gap-2 truncate text-xs"
                     title={c.title}
                   >
@@ -165,18 +151,10 @@ function ChatLayout() {
               );
             })}
           </div>
-        </aside>
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <button
-            onClick={() => setDrawerOpen(true)}
-            className="mb-2 inline-flex w-fit items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 text-xs text-foreground/80 backdrop-blur hover:bg-white md:hidden"
-          >
-            <History className="h-3.5 w-3.5" /> History
-          </button>
-          <Outlet />
-        </div>
-      </div>
-    </AppShell>
+        </>
+      )}
+    >
+      <Outlet />
+    </ChatWorkspace>
   );
 }

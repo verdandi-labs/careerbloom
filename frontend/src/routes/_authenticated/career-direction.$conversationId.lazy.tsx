@@ -2,6 +2,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChatPanel } from "@/components/ChatPanel";
+import { ConversationSurface } from "@/components/ChatWorkspace";
 import { api, errorMessage } from "@/lib/api";
 import { type MessagePayload } from "@/hooks/useChat";
 import { Compass, Loader2 } from "lucide-react";
@@ -73,7 +74,7 @@ function ConversationPage() {
   }
 
   return (
-    <section className="glass flex min-h-0 flex-col p-6">
+    <ConversationSurface>
       <header className="flex items-center justify-between gap-3 border-b border-white/40 pb-4">
         <div className="flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
@@ -130,6 +131,6 @@ function ConversationPage() {
           );
         }}
       />
-    </section>
+    </ConversationSurface>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { ChatPanel } from "@/components/ChatPanel";
+import { ConversationSurface } from "@/components/ChatWorkspace";
 import { ConversationDeleteControl } from "@/components/ConversationDeleteControl";
 import {
   CoverLetterSuggestionCard,
@@ -183,7 +184,7 @@ function CoverLettersPage() {
   }
 
   return (
-    <AppShell>
+    <AppShell fitViewport={Boolean(activeId)}>
       {activeId ? (
         <ConversationView conversationId={activeId} onBack={back} />
       ) : (
@@ -373,7 +374,7 @@ function ConversationView({
   }
 
   return (
-    <section className="glass flex min-h-0 flex-col p-6">
+    <ConversationSurface>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/40 pb-4">
         <div className="flex items-center gap-3">
           <button
@@ -415,6 +416,6 @@ function ConversationView({
           );
         }}
       />
-    </section>
+    </ConversationSurface>
   );
 }
