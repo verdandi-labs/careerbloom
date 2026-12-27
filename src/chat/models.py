@@ -19,6 +19,7 @@ ConversationFeature = Enum(
     "cover_letter",
     "career_direction",
     "job_compatibility",
+    "job_search",
     name="conversation_feature",
 )
 

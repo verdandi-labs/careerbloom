@@ -20,6 +20,7 @@ from config import get_settings
 from cover_letters.router import router as cover_letters_router
 from cv.router import router as cv_router
 from database import dispose_engine, ensure_schema
+from job_search.router import router as job_search_router
 from models.router import router as models_router
 from shared.limiter import limiter
 
@@ -77,6 +78,7 @@ async def lifespan(app: FastAPI):
     import shared.models.company_research
     import shared.models.cover_letters
     import shared.models.cv
+    import shared.models.job_search
     import shared.models.logs
     import shared.models.usage
     import shared.models.user  # noqa: F401
@@ -128,6 +130,7 @@ app.include_router(chat_router, prefix=settings.API_V1_PREFIX)
 app.include_router(cover_letters_router, prefix=settings.API_V1_PREFIX)
 app.include_router(career_direction_router, prefix=settings.API_V1_PREFIX)
 app.include_router(cv_router, prefix=settings.API_V1_PREFIX)
+app.include_router(job_search_router, prefix=settings.API_V1_PREFIX)
 app.include_router(models_router, prefix=settings.API_V1_PREFIX)
 
 

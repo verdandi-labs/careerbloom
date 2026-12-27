@@ -71,7 +71,7 @@ The graph layer is stateless — any workflow can be invoked with a manually con
 
 ## Prompts as typed `.py` modules
 
-Each `prompts/*.py` exports `SYSTEM_PROMPT: str` and `build_messages(state: CareerBloomState) -> list[BaseMessage]`. Prompts are code — they receive typed state and return typed messages. Inline strings in nodes or `.md` files cannot be type-checked, tested in isolation, or traced cleanly through the pipeline.
+Each `prompts/*.py` exports typed prompt constants such as `SYSTEM_PROMPT: str`. Graph nodes assemble message lists from state and the selected prompt. Prompts are code, so inline strings in nodes or `.md` files are avoided: they cannot be type-checked, tested in isolation, or traced cleanly through the pipeline.
 
 ## Web search
 

@@ -1,7 +1,11 @@
 import { api } from "@/lib/api";
 
 export type Feature =
-  "cv_chat" | "cover_letter" | "career_direction" | "job_compatibility";
+  | "cv_chat"
+  | "cover_letter"
+  | "career_direction"
+  | "job_compatibility"
+  | "job_search";
 
 export type ConversationSummary = {
   id: string;

@@ -16,6 +16,9 @@ class User(Base):
     email = Column(Text)
     email_hash = Column(Text, unique=True)
     onboarding = Column(Boolean, nullable=False, default=False)
+    job_search_explainer_seen = Column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     key_version = Column(Integer, nullable=False, server_default="1")
     created_at = Column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

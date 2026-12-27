@@ -23,6 +23,13 @@ type ChatPanelProps<T extends BaseMsg> = {
     isLast: boolean,
     messages: T[],
   ) => React.ReactNode;
+  renderComposerAction?: (ctx: {
+    messages: T[];
+    setMessages: React.Dispatch<React.SetStateAction<T[]>>;
+    isStreaming: boolean;
+    input: string;
+    selectedModel: string | null;
+  }) => React.ReactNode;
   inputDisabled?: boolean;
   className?: string;
 };
@@ -34,6 +41,7 @@ export function ChatPanel<T extends BaseMsg>({
   placeholder,
   mapMessage,
   renderMessageExtra,
+  renderComposerAction,
   inputDisabled,
   className,
 }: ChatPanelProps<T>) {
@@ -46,6 +54,7 @@ export function ChatPanel<T extends BaseMsg>({
 
   const {
     messages,
+    setMessages,
     input,
     setInput,
     send,
@@ -162,6 +171,14 @@ export function ChatPanel<T extends BaseMsg>({
           </select>
         </div>
       )}
+
+      {renderComposerAction?.({
+        messages,
+        setMessages,
+        isStreaming,
+        input,
+        selectedModel,
+      })}
 
       <form
         onSubmit={(e) => {

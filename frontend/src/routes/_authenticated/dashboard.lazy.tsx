@@ -14,6 +14,7 @@ import {
   Mail,
   Globe2,
   Loader2,
+  Search,
 } from "lucide-react";
 
 export const Route = createLazyFileRoute("/_authenticated/dashboard")({
@@ -83,6 +84,12 @@ function Dashboard() {
               className="inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2.5 text-sm text-secondary-foreground"
             >
               Open CV Builder <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/job-search"
+              className="inline-flex items-center gap-2 rounded-full bg-white/70 px-5 py-2.5 text-sm text-foreground backdrop-blur"
+            >
+              <Search className="h-4 w-4" /> Find jobs on LinkedIn
             </Link>
           </div>
         </article>

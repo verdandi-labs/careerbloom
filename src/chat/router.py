@@ -19,6 +19,7 @@ from services.career_direction import stream_career_direction
 from services.cover_letter import stream_cover_letter
 from services.cv import stream_cv_chat
 from services.job_compatibility import stream_job_compatibility
+from services.job_search import stream_job_search
 from services.streaming import SSE_DONE, StreamEvent, sse_frame
 from shared.deps import (
     get_current_user,
@@ -36,6 +37,7 @@ _STREAMERS = {
     "cover_letter": stream_cover_letter,
     "career_direction": stream_career_direction,
     "job_compatibility": stream_job_compatibility,
+    "job_search": stream_job_search,
 }
 FEATURES = set(_STREAMERS)
 _JOB_CONTEXT_FEATURES = ("cover_letter", "job_compatibility")
