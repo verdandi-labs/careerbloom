@@ -9,6 +9,7 @@ from llm.cloudflare import AVAILABLE_MODELS as CLOUDFLARE_MODELS
 from llm.cloudflare import CloudflareClient
 from llm.groq import AVAILABLE_MODELS as GROQ_MODELS
 from llm.groq import GroqClient
+from llm.security import LimitExceededError
 
 
 @dataclass
@@ -30,11 +31,11 @@ def _build_groq_cascade(selected_model: str | None) -> list[str]:
 
 
 async def run_with_fallback(
-        prompt: list[BaseMessage],
-        user_id: str,
-        db: AsyncSession,
-        selected_model: str | None = None,
-) -> AsyncGenerator[FallbackUpdate, None]:
+    prompt: list[BaseMessage],
+    user_id: str,
+    db: AsyncSession,
+    selected_model: str | None = None,
+) -> AsyncGenerator[FallbackUpdate]:
     groq_cascade = _build_groq_cascade(selected_model)
     bypass_limits = False
 
@@ -45,9 +46,15 @@ async def run_with_fallback(
             async for chunk in client.stream(prompt, user_id, db, bypass_limits):
                 yield FallbackUpdate(status=f"Connected to {model}", chunk=chunk)
             return
-        except Exception:
+        except LimitExceededError:
+            raise
+        except Exception:  # noqa: BLE001
             bypass_limits = True
-            next_model = groq_cascade[i + 1] if i + 1 < len(groq_cascade) else CLOUDFLARE_MODELS[0]
+            next_model = (
+                groq_cascade[i + 1]
+                if i + 1 < len(groq_cascade)
+                else CLOUDFLARE_MODELS[0]
+            )
             yield FallbackUpdate(
                 status=f"{model} is currently unavailable, switching to {next_model}..."
             )
@@ -55,11 +62,15 @@ async def run_with_fallback(
     for i, model in enumerate(CLOUDFLARE_MODELS):
         try:
             client = CloudflareClient(model=model)
-            yield FallbackUpdate(status=f"Switching to backup provider, trying {model}...")
+            yield FallbackUpdate(
+                status=f"Switching to backup provider, trying {model}..."
+            )
             async for chunk in client.stream(prompt, user_id, db, bypass_limits):
                 yield FallbackUpdate(status=f"Connected to {model}", chunk=chunk)
             return
-        except Exception:
+        except LimitExceededError:
+            raise
+        except Exception:  # noqa: BLE001
             bypass_limits = True
             if i + 1 < len(CLOUDFLARE_MODELS):
                 yield FallbackUpdate(
@@ -72,10 +83,10 @@ async def run_with_fallback(
 
 
 async def run_invoke_with_fallback(
-        prompt: list[BaseMessage],
-        user_id: str,
-        db: AsyncSession,
-        selected_model: str | None = None,
+    prompt: list[BaseMessage],
+    user_id: str,
+    db: AsyncSession,
+    selected_model: str | None = None,
 ) -> LLMResponse:
     groq_cascade = _build_groq_cascade(selected_model)
     bypass_limits = False
@@ -84,14 +95,18 @@ async def run_invoke_with_fallback(
         try:
             client: BaseLLMClient = GroqClient(model=model)
             return await client.generate(prompt, user_id, db, bypass_limits)
-        except Exception:
+        except LimitExceededError:
+            raise
+        except Exception:  # noqa: BLE001
             bypass_limits = True
 
     for model in CLOUDFLARE_MODELS:
         try:
             client = CloudflareClient(model=model)
             return await client.generate(prompt, user_id, db, bypass_limits)
-        except Exception:
+        except LimitExceededError:
+            raise
+        except Exception:  # noqa: BLE001
             bypass_limits = True
 
     raise AllModelsUnavailableError(
