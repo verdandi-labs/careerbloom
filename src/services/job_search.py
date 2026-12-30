@@ -11,6 +11,7 @@ from cv.repository import CvRepository
 from cv.schemas import CvData
 from graph.nodes import FALLBACK_STATUS_EVENT
 from graph.state import CareerBloomState
+from job_search.stream_guard import BLOCKED_OUTPUT_MESSAGE, JobSearchStreamGuard
 from services.streaming import StreamEvent
 from workflows.job_search import job_search_graph
 
@@ -60,6 +61,7 @@ async def stream_job_search(
     config = RunnableConfig(configurable={"db": db, "selected_model": selected_model})
 
     full_response = ""
+    stream_guard = JobSearchStreamGuard()
 
     async for event in job_search_graph.astream_events(
         state, config=config, version="v2"
@@ -67,13 +69,27 @@ async def stream_job_search(
         if event["event"] == "on_chat_model_stream":
             chunk = event["data"]["chunk"].content
             if chunk:
-                full_response += chunk
-                yield StreamEvent(kind="token", text=chunk)
+                safe = stream_guard.feed(chunk)
+                if safe:
+                    full_response += safe
+                    yield StreamEvent(kind="token", text=safe)
         elif (
             event["event"] == "on_custom_event"
             and event["name"] == FALLBACK_STATUS_EVENT
         ):
             yield StreamEvent(kind="status", text=event["data"]["status"])
+
+    safe_tail = stream_guard.finish()
+    if safe_tail:
+        full_response += safe_tail
+        yield StreamEvent(kind="token", text=safe_tail)
+
+    if stream_guard.blocked:
+        suffix = (
+            f"\n\n{BLOCKED_OUTPUT_MESSAGE}" if full_response else BLOCKED_OUTPUT_MESSAGE
+        )
+        full_response += suffix
+        yield StreamEvent(kind="token", text=suffix)
 
     if full_response:
         await chat_repo.add_message(
