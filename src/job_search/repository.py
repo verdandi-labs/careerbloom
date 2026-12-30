@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from job_search.constants import MAX_JOB_SEARCHES
 from shared.models.job_search import JobSearch
+from shared.models.user import User
 
 
 class JobSearchRepository:
@@ -15,6 +16,9 @@ class JobSearchRepository:
     async def create_or_rotate(
         self, user_id: UUID, titles: list[str], places: list[str]
     ) -> JobSearch:
+        await self.db.execute(
+            select(User.user_id).where(User.user_id == user_id).with_for_update()
+        )
         result = await self.db.execute(
             select(JobSearch)
             .where(JobSearch.user_id == user_id)
