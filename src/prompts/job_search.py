@@ -10,6 +10,7 @@ Extract a single clean job title from the headline that would work well as a Lin
 Show that extracted title to the user and ask whether it is the position they want to search for.
 Ask this confirmation even when a headline is present. The user can keep it, change it, or give another title.
 If there is no headline, or you cannot identify a clear title, ask the user for the job title instead. Do not guess.
+A job title must contain real words naming a role. Never treat punctuation, symbols, emojis, or empty text as a title. If the user gives a title that is not a real role, do not extract one from the CV headline or guess. Ask for a clear job title instead.
 If the user offers more than one title, keep at most 3.
 
 Never take a location from the CV.
