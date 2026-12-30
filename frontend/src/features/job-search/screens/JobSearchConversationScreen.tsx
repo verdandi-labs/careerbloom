@@ -7,9 +7,8 @@ import { errorMessage } from "@/lib/api";
 import type { MessagePayload } from "@/hooks/useChat";
 import { markJobSearchExplainerSeen } from "../api";
 import { CAREER_DIRECTION_OFFER, JOB_SEARCH_GREETING } from "../constants";
-import { ConfirmSearchAction } from "../components/ConfirmSearchAction";
 import { JobSearchExplainerCard } from "../components/JobSearchExplainerCard";
-import { JobSearchLinks } from "../components/JobSearchLinks";
+import { SearchLinks } from "../components/SearchLinks";
 import {
   jobSearchStatusKey,
   useJobSearchStatus,
@@ -108,18 +107,8 @@ export function JobSearchConversationScreen({
         renderMessageExtra={(msg) => {
           if (msg.role !== "assistant" || msg.suggestion?.type !== "job_search")
             return null;
-          return <JobSearchLinks suggestion={msg.suggestion} />;
+          return <SearchLinks suggestion={msg.suggestion} />;
         }}
-        renderComposerAction={(ctx) => (
-          <ConfirmSearchAction
-            conversationId={conversationId}
-            messages={ctx.messages}
-            setMessages={ctx.setMessages}
-            isStreaming={ctx.isStreaming}
-            input={ctx.input}
-            selectedModel={ctx.selectedModel}
-          />
-        )}
       />
     </section>
   );

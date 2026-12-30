@@ -49,7 +49,9 @@ def test_validate_items_caps_lengths():
         (["Developer"], []),
         (["Developer"], ["Madrid", "Barcelona", "Valencia"]),
         (["   "], ["Madrid"]),
+        (["!!!"], ["Madrid"]),
         (["Developer"], ["&#?"]),
+        (["Developer"], ["!!!"]),
     ],
 )
 def test_validate_items_rejects_invalid_values(titles, places):

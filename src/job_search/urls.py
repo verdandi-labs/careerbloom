@@ -30,6 +30,8 @@ def _clean_value(value: str, max_length: int, label: str) -> str:
     cleaned = cleaned[:max_length].strip()
     if not cleaned:
         raise InvalidSearchItemsError(f"{label} cannot be empty")
+    if not any(char.isalnum() for char in cleaned):
+        raise InvalidSearchItemsError(f"{label} must contain letters or numbers")
     return cleaned
 
 

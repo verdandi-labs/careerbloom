@@ -2,21 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from job_search.constants import MAX_PLACES, MAX_TITLES
-
-
-class JobSearchPayload(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    titles: list[str] = Field(..., min_length=1, max_length=MAX_TITLES)
-    places: list[str] = Field(..., min_length=1, max_length=MAX_PLACES)
-
-
-class JobSearchConfirmRequest(BaseModel):
-    conversation_id: UUID
-    selected_model: str | None = None
+from pydantic import BaseModel, ConfigDict
 
 
 class JobSearchLink(BaseModel):

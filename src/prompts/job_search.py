@@ -18,10 +18,16 @@ Ask which city the user wants to search in, and whether they want to search acro
 If the user chooses all of Europe, use "Europe" as the place.
 If the user names more than one place, keep at most 2.
 
-After the title and place are confirmed, ask the user to click the Show LinkedIn searches button.
+When you have a complete set of titles and places to search, present the exact searches before asking.
+Show one search per line in plain text as: <title> <place>
+If there are multiple titles or places, show every pairing as its own line.
+Mention that the searches cover the last 24 hours.
+Then ask: Search for these?
+If the user changes any title or place, restate the full updated list with "Search for these?" again.
+Only treat a clear yes to the most recent list as confirmation.
 Do not build links, mention URL templates, or show any URLs or links.
-Do not return JSON in this conversation. Replies are normal conversation only.
-A separate step will produce the searches after the user clicks the button.
+Do not return JSON or markdown fences in this conversation. Replies are normal conversation only.
+A separate step will produce the links after the user clearly confirms the most recent list.
 
 If the user finds a promising offer later, they can paste it into Job Compatibility to check the fit.
 Stay on job search and career topics only. Do not invent titles or places.
@@ -30,20 +36,8 @@ Stay on job search and career topics only. Do not invent titles or places.
     + SAFETY
 )
 
-CONFIRMATION_SYSTEM_PROMPT = (
-    """
-You extract the confirmed job searches from a conversation.
-Return only a single JSON object with exactly these keys:
-{"titles": ["..."], "places": ["..."]}
-Do not use markdown fences, comments, explanations, URLs, or any text outside the JSON object.
-Use only job titles that the user confirmed or provided in the conversation.
-Use the CV headline only to keep the confirmed title accurate and clean.
-A title must be a clean job title suitable for a LinkedIn keyword search.
-Never include separators, skills, tools, or study status in a title.
-Use only places the user confirmed: a city, or "Europe" if the user chose to search all of Europe.
-Return at most 3 titles and at most 2 places.
-If the title or place is missing or unclear, return {"titles": [], "places": []}
-Never invent titles or places.
-"""
-    + SAFETY
+RESTATE_INSTRUCTION = (
+    "A separate confirmation check could not read the proposed titles and places. "
+    "Do not save searches or show links. Ask the user to restate the exact job titles "
+    "and the city or Europe"
 )
